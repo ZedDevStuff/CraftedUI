@@ -39,6 +39,16 @@ public record Color(int r, int g, int b, int a)
 		return (r << 24) | (g << 16) | (b << 8) | a;
 	}
 
+	public String toString(String format)
+	{
+		return switch (format)
+		{
+			case "hex" -> String.format("#%02X%02X%02X%02X", r, g, b, a);
+			case "rgba" -> String.format("rgba(%d,%d,%d,%d)", r, g, b, a);
+			default -> toString();
+		};
+	}
+
 	public static Color tryParse(String value, Color defaultValue)
 	{
 		if (value == null)
