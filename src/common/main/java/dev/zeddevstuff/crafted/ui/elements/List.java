@@ -29,6 +29,8 @@ public class List extends ScrollView implements MetaElement
 		items.addListener((prop, oldValue, newValue) -> {
 			stopObserving(oldValue);
 			startObserving(newValue);
+			if(extractor.isNull())
+				extractor.set(BindingExtractor.Reflection.of(items.get().getElementType(), false, true));
 			refresh();
 		});
 	}

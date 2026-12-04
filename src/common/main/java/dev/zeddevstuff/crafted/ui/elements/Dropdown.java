@@ -169,6 +169,8 @@ public class Dropdown extends CraftedElement
 		public void render(ICanvas canvas, Dropdown element)
 		{
 			element.setPopupLayout();
+			if(element.selectedValue.isNull())
+				return;
 			var layout = element.getLayout();
 			var label = element.labelProvider.get().getString(element.selectedValue.get());
 			var textSize = element.ctx.crafted.defaultTextSettings.font().measureText(label, 1, 0);
@@ -194,6 +196,8 @@ public class Dropdown extends CraftedElement
 		public void render(ICanvas canvas, Dropdown element)
 		{
 			element.setPopupLayout();
+			if(element.selectedValue.isNull())
+				return;
 			var layout = element.getLayout();
 			var label = element.labelProvider.get().getString(element.selectedValue.get());
 			var textSize = element.ctx.crafted.defaultTextSettings.font().measureText(label, 1, 0);

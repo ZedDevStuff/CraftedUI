@@ -33,7 +33,7 @@
                 <Checkbox renderer="crafted" size="20,20" indeterminate="true" style="warning" />
                 <Checkbox renderer="crafted" size="20,20" indeterminate="true" style="success" />
                 <Checkbox renderer="crafted" size="20,20" indeterminate="true" style="info" />
-                <Dropdown options="testOptions" size="100,20" />
+                <Dropdown options="keymappings" labelProvider="keymappingName" size="100,20" />
                 <Dropdown renderer="crafted" options="testOptions" size="100,20" />
             </Tab>
             <Tab title="Dynamic" gap="4" padding="2">
@@ -45,8 +45,8 @@
                     </Either>
                 </Box>
                 <Box>
-                    <List items="testOptions" extractor="optionExtractor">
-                        <Text text="value"></Text>
+                    <List items="keymappings" height="100">
+                        <Text text="getName" />
                     </List>
                 </Box>
             </Tab>

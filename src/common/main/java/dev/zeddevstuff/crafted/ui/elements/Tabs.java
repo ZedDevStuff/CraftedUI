@@ -524,6 +524,7 @@ public class Tabs extends CraftedElement implements MetaElement
 		@Override
 		protected YogaStyle initLayoutNode(YogaStyle style, Map<String, String> attributes)
 		{
+			super.initLayoutNode(style, attributes);
 			style.setFlexGrow(FloatOptional.of(1));
 			style.setFlexShrink(FloatOptional.of(1));
 			return style;

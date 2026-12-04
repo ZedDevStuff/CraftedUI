@@ -4,14 +4,13 @@ import org.gradle.kotlin.dsl.withType
 import java.util.Properties
 
 plugins {
-    //id("earth.terrarium.cloche") version "0.18.11-dust.20"
-    id("earth.terrarium.cloche") version "0.19.13"
+    id("earth.terrarium.cloche") version "0.19.15"
     id("maven-publish")
     id("me.modmuss50.mod-publish-plugin") version "2.2.1"
 }
 
 group = "dev.zeddevstuff"
-version = "0.25.6"
+version = "0.26.0"
 
 repositories {
     mavenCentral()
