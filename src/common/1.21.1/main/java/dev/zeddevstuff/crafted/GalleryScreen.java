@@ -5,8 +5,6 @@ import dev.zeddevstuff.crafted.input.events.IClickEventHandler;
 import dev.zeddevstuff.crafted.input.events.ISubmitEventHandler;
 import dev.zeddevstuff.crafted.input.events.SubmitEvent;
 import dev.zeddevstuff.crafted.parsing.XmlParser;
-import dev.zeddevstuff.crafted.ui.BindingExtractor;
-import dev.zeddevstuff.crafted.ui.BindingScope;
 import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.elements.*;
 import dev.zeddevstuff.crafted.utils.HotReloadable;
@@ -20,8 +18,8 @@ import java.util.List;
 
 public class GalleryScreen extends CraftedScreen
 {
-	private final TypedList<KeyMapping> keymappings = $var("keymappings", new TypedList<>(KeyMapping.class, List.of(Minecraft.getInstance().options.keyMappings)));
-	private final Dropdown.IStringProvider keymappingName = $var(Dropdown.IStringProvider.class, "keymappingName", value -> value instanceof KeyMapping km ? context.crafted.localization.get(km.getName()) : value.toString());
+	private final TypedList<KeyMapping> keymappings = var("keymappings", new TypedList<>(KeyMapping.class, List.of(Minecraft.getInstance().options.keyMappings)));
+	private final Dropdown.IStringProvider keymappingName = var(Dropdown.IStringProvider.class, "keymappingName", value -> value instanceof KeyMapping km ? context.crafted.localization.get(km.getName()) : value.toString());
 	public GalleryScreen()
 	{
 		super(new UIContext(), HotReloadable.parsesStringInto(
@@ -29,12 +27,12 @@ public class GalleryScreen extends CraftedScreen
 			XmlParser::parse, Crafted.defaultInstance().getLoader(Crafted.class).getDocument("/assets/crafted_ui/ui/Gallery.xml").get()));
 	}
 
-	private final IClickEventHandler exitHandler = $handler(IClickEventHandler.class, "exit", this::onExit);
+	private final IClickEventHandler exitHandler = handle(IClickEventHandler.class, "exit", this::onExit);
 	private void onExit(ClickEvent event)
 	{
 		this.minecraft.screen.onClose();
 	}
-	private final IClickEventHandler copySchemaHandler = $handler(IClickEventHandler.class, "copySchema", this::onCopySchema);
+	private final IClickEventHandler copySchemaHandler = handle(IClickEventHandler.class, "copySchema", this::onCopySchema);
 	private void onCopySchema(ClickEvent event)
 	{
 		var schema = SchemaGenerator.generateSchema(Crafted.defaultInstance());
@@ -42,12 +40,12 @@ public class GalleryScreen extends CraftedScreen
 		context.crafted.logger.info("Schema copied to clipboard!");
 	}
 
-	private final IClickEventHandler sayHiHandler = $handler(IClickEventHandler.class, "sayHi", this::onSayHi);
+	private final IClickEventHandler sayHiHandler = handle(IClickEventHandler.class, "sayHi", this::onSayHi);
 	private void onSayHi(ClickEvent event)
 	{
 		context.crafted.logger.info("Hi!");
 	}
-	private final ISubmitEventHandler printSubmitHandler = $handler(ISubmitEventHandler.class, "printSubmit", this::onPrintSubmit);
+	private final ISubmitEventHandler printSubmitHandler = handle(ISubmitEventHandler.class, "printSubmit", this::onPrintSubmit);
 	private void onPrintSubmit(SubmitEvent event)
 	{
 		context.crafted.logger.info("Submitted value: '" + event.getTargetAs(Input.class).value.get() + "'");

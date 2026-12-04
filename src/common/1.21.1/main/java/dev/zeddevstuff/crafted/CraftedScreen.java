@@ -116,11 +116,11 @@ public class CraftedScreen extends Screen
 //		guiGraphics.drawString(minecraft.font, "render took " + timer.getElapsedTimeMillis() + " ms", 10, 10, 0xFFFFFFFF);
 	}
 
-	public Lazy<CraftedElement> $el(String id)
+	protected Lazy<CraftedElement> el(String id)
 	{
 		return new Lazy<>(() -> rootElement.getElementById(id));
 	}
-	public <T extends CraftedElement> Lazy<T> $el(String id, Class<T> type)
+	protected <T extends CraftedElement> Lazy<T> el(String id, Class<T> type)
 	{
 		return new Lazy<>(() -> {
 			var el = rootElement.getElementById(id);
@@ -129,11 +129,11 @@ public class CraftedScreen extends Screen
 			return null;
 		});
 	}
-	public Lazy<CraftedElement> $el(Predicate<CraftedElement> predicate)
+	protected Lazy<CraftedElement> el(Predicate<CraftedElement> predicate)
 	{
 		return new Lazy<>(() -> rootElement.findDescendant(predicate));
 	}
-	public <T extends CraftedElement> Lazy<T> $el(Predicate<CraftedElement> predicate, Class<T> type)
+	protected <T extends CraftedElement> Lazy<T> el(Predicate<CraftedElement> predicate, Class<T> type)
 	{
 		return new Lazy<>(() -> {
 			var el = rootElement.findDescendant(predicate);
@@ -143,23 +143,23 @@ public class CraftedScreen extends Screen
 		});
 	}
 
-	public <T> T $var(String name, T value)
+	protected <T> T var(String name, T value)
 	{
 		context.setVar(name, value);
 		return value;
 	}
-	public <T> T $var(Class<T> type, String name, T value)
+	protected <T> T var(Class<T> type, String name, T value)
 	{
 		context.setVar(name, type, value);
 		return value;
 	}
-	public <T> T $var(String name, Typed<T> value)
+	protected <T> T var(String name, Typed<T> value)
 	{
 		context.setVar(name, value);
 		return value.value;
 	}
 
-	public <T> T $handler(Class<T> type, String name, T callback)
+	protected <T> T handle(Class<T> type, String name, T callback)
 	{
 		context.registerHandler(type, name, callback);
 		return callback;
