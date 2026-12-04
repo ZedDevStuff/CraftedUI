@@ -10,6 +10,18 @@ public class UIDocumentBuilder
 	{
 		return buildElementRecursive(ctx, rootNode);
 	}
+	public static CraftedElement buildTree(UIContext ctx, ParsedNode rootNode, Object dataContext)
+	{
+		ctx.pushObjectContext(dataContext);
+		try
+		{
+			return buildElementRecursive(ctx, rootNode);
+		}
+		finally
+		{
+			ctx.popObjectContext();
+		}
+	}
 	private static CraftedElement buildElement(UIContext ctx, ParsedNode node)
 	{
 		return ctx.crafted.elements.createElement(ctx, node.tag(), node.attributes());

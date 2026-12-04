@@ -2,6 +2,7 @@ package dev.zeddevstuff.crafted.ui;
 
 import java.util.Map;
 import java.util.function.Function;
+import dev.zeddevstuff.crafted.utils.Reflection;
 
 public final class BindingScope
 {
@@ -29,7 +30,22 @@ public final class BindingScope
 		var value = resolver.apply(name);
 		if(value != null)
 			return value;
-		return prefix.isEmpty() ? null : resolver.apply(prefix + name);
+		if(!prefix.isEmpty())
+		{
+			value = resolver.apply(prefix + name);
+			if(value != null)
+				return value;
+		}
+		return resolveNestedPath(name);
+	}
+
+	private Object resolveNestedPath(String name)
+	{
+		var dotIndex = name.indexOf('.');
+		if(dotIndex <= 0)
+			return null;
+		var target = resolver.apply(name.substring(0, dotIndex));
+		return target == null ? null : Reflection.resolve(target, name.substring(dotIndex + 1));
 	}
 
 	public String getPrefix()

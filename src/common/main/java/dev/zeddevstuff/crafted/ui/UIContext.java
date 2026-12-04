@@ -3,6 +3,7 @@ package dev.zeddevstuff.crafted.ui;
 import dev.zeddevstuff.crafted.Crafted;
 import dev.zeddevstuff.crafted.input.InputHandler;
 import dev.zeddevstuff.crafted.types.ColorTheme;
+import dev.zeddevstuff.crafted.utils.Reflection;
 import dev.zeddevstuff.crafted.utils.Typed;
 
 import javax.annotation.Nonnull;
@@ -21,6 +22,7 @@ public class UIContext
 	private final HashMap<String, Object> handlers = new HashMap<>();
 	private final HashMap<String, Typed<?>> vars = new HashMap<>();
 	private final Deque<BindingScope> bindingScopes = new ArrayDeque<>();
+	private final Deque<ObjectContext> objectContexts = new ArrayDeque<>();
 	public ColorTheme theme = ColorTheme.BLUE;
 	/**
 	 * The renderer to use for future elements created in this context.
@@ -99,6 +101,23 @@ public class UIContext
 		bindingScopes.pop();
 	}
 
+	public void pushObjectContext(Object context)
+	{
+		objectContexts.push(new ObjectContext(context));
+	}
+
+	public void popObjectContext()
+	{
+		if(objectContexts.isEmpty())
+			throw new IllegalStateException("No object context is active.");
+		objectContexts.pop();
+	}
+
+	public Object getObjectContext()
+	{
+		return objectContexts.isEmpty() ? null : objectContexts.peek().value();
+	}
+
 	public Object resolveBinding(String name)
 	{
 		for(var scope : bindingScopes)
@@ -112,10 +131,37 @@ public class UIContext
 
 	public Object resolveContextBinding(String name)
 	{
+		return resolveContextBinding(name, getObjectContext());
+	}
+
+	public boolean hasContextBinding(String name, Object objectContext)
+	{
+		var dotIndex = name.indexOf('.');
+		var firstPart = dotIndex < 0 ? name : name.substring(0, dotIndex);
+		if(Reflection.hasMember(objectContext, firstPart))
+			return true;
+		if(resolveBinding(name) != null || vars.containsKey(name))
+			return true;
+		return dotIndex > 0 && vars.containsKey(firstPart);
+	}
+
+	public Object resolveContextBinding(String name, Object objectContext)
+	{
+		var dotIndex = name.indexOf('.');
+		var firstPart = dotIndex < 0 ? name : name.substring(0, dotIndex);
+		if(Reflection.hasMember(objectContext, firstPart))
+			return Reflection.resolve(objectContext, name);
 		var value = resolveBinding(name);
 		if(value != null)
 			return value;
 		var variable = vars.get(name);
-		return variable == null ? null : variable.value;
+		if(variable != null)
+			return variable.value;
+		if(dotIndex <= 0)
+			return null;
+		variable = vars.get(name.substring(0, dotIndex));
+		return variable == null ? null : Reflection.resolve(variable.value, name.substring(dotIndex + 1));
 	}
+
+	private record ObjectContext(Object value) {}
 }

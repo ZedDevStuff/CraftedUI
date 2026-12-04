@@ -11,6 +11,7 @@ import dev.zeddevstuff.crafted.platform.MinecraftCanvas;
 import dev.zeddevstuff.crafted.platform.TextConverter;
 import dev.zeddevstuff.crafted.rendering.CraftedRenderer;
 import dev.zeddevstuff.crafted.types.Rect;
+import dev.zeddevstuff.crafted.ui.CraftedElement;
 import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.elements.CraftedRoot;
 import net.minecraft.client.Minecraft;
@@ -24,6 +25,7 @@ import org.jspecify.annotations.NonNull;
 
 import javax.annotation.Nonnull;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 
 /**
@@ -58,6 +60,33 @@ public class CraftedPortal extends AbstractWidget
 	public CraftedPortal(Rect rect, UIContext ctx, String xml)
 	{
 		this(rect, ctx, XmlParser.parse(xml));
+	}
+
+	public CraftedElement getElementById(String id)
+	{
+		return rootElement.getElementById(id);
+	}
+	public <T extends CraftedElement> T getElementById(String id, Class<T> type)
+	{
+		var element = getElementById(id);
+		return element == null ? null : element.as(type);
+	}
+	public CraftedElement findElement(Predicate<CraftedElement> predicate)
+	{
+		return rootElement.findDescendant(predicate);
+	}
+	public <T extends CraftedElement> T findElement(Predicate<CraftedElement> predicate, Class<T> type)
+	{
+		var element = findElement(predicate);
+		return element == null ? null : element.as(type);
+	}
+	public <T extends CraftedElement> T findElement(Class<T> type)
+	{
+		return findElement(type::isInstance, type);
+	}
+	public CraftedElement[] findElements(Predicate<CraftedElement> predicate)
+	{
+		return rootElement.findElements(predicate);
 	}
 
 	@Override

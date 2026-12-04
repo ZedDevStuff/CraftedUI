@@ -58,7 +58,7 @@ public class Conditional extends CraftedElement implements MetaElement
 		if(Boolean.TRUE.equals(expanded.get()))
 		{
 			if(child == null)
-				child = UIDocumentBuilder.buildTree(ctx, templateNodes[0]);
+				child = UIDocumentBuilder.buildTree(ctx, templateNodes[0], getBindingContext());
 
 			if(!attached)
 			{

@@ -101,6 +101,34 @@ public class CraftedScreen extends Screen
 	 * This is mostly used for finding and storing references to elements for later use.
 	 */
 	public void treeBuilt(CraftedRoot rootElement) {}
+
+	public CraftedElement getElementById(String id)
+	{
+		return rootElement == null ? null : rootElement.getElementById(id);
+	}
+	public <T extends CraftedElement> T getElementById(String id, Class<T> type)
+	{
+		var element = getElementById(id);
+		return element == null ? null : element.as(type);
+	}
+	public CraftedElement findElement(Predicate<CraftedElement> predicate)
+	{
+		return rootElement == null ? null : rootElement.findDescendant(predicate);
+	}
+	public <T extends CraftedElement> T findElement(Predicate<CraftedElement> predicate, Class<T> type)
+	{
+		var element = findElement(predicate);
+		return element == null ? null : element.as(type);
+	}
+	public <T extends CraftedElement> T findElement(Class<T> type)
+	{
+		return findElement(type::isInstance, type);
+	}
+	public CraftedElement[] findElements(Predicate<CraftedElement> predicate)
+	{
+		return rootElement == null ? new CraftedElement[0] : rootElement.findElements(predicate);
+	}
+
 	//Timer timer = new Timer();
 	@Override
 	public void render(@Nonnull GuiGraphics guiGraphics, int i, int i1, float v)

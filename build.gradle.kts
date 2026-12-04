@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "dev.zeddevstuff"
-version = "0.27.0"
+version = "0.32.0"
 
 repositories {
     mavenCentral()

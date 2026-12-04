@@ -6,6 +6,11 @@ public abstract class UIEvent
 {
 	private final CraftedElement target;
 	public CraftedElement getTarget() { return target; }
+	public Object getDataContext()
+	{
+		var element = currentTarget != null ? currentTarget : target;
+		return element == null ? null : element.getBindingContext();
+	}
 	public <T extends CraftedElement> T getTargetAs(Class<T> type) { return type.cast(target); }
 	@SuppressWarnings("unchecked")
 	public <T extends CraftedElement> T getTargetAs() { return (T) target; }

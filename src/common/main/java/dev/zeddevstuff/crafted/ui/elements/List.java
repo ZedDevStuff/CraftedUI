@@ -106,7 +106,8 @@ public class List extends ScrollView implements MetaElement
 			ctx.pushBindingScope(scope);
 			try
 			{
-				addChild(UIDocumentBuilder.buildTree(ctx, templateNode));
+				var itemContext = hasContextOverrideInHierarchy() ? getBindingContext() : item;
+				addChild(UIDocumentBuilder.buildTree(ctx, templateNode, itemContext));
 			}
 			finally
 			{

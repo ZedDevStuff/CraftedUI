@@ -8,6 +8,7 @@ import dev.zeddevstuff.crafted.parsing.XmlParser;
 import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.elements.*;
 import dev.zeddevstuff.crafted.utils.HotReloadable;
+import dev.zeddevstuff.crafted.utils.Reflection;
 import dev.zeddevstuff.crafted.utils.SchemaGenerator;
 import dev.zeddevstuff.crafted.utils.TypedList;
 import net.minecraft.client.KeyMapping;
