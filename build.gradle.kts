@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "dev.zeddevstuff"
-version = "0.32.0"
+version = "0.33.1"
 
 repositories {
     mavenCentral()
@@ -137,6 +137,24 @@ cloche {
                 groupId = project.group.toString()
                 artifactId = rootProject.name
                 version = project.version.toString()
+
+                cloche.targets.forEach { target ->
+                    val minecraftVersion = target.minecraftVersion.get()
+                    val targetName = "${target.loaderName}${minecraftVersion.replace(":", "").replace(".", "") }"
+                    val sourcesJar = tasks.register<Jar>("${targetName}SourcesJar") {
+                        group = "build"
+                        description = "Assembles a sources JAR for the $targetName target."
+                        archiveBaseName.set("${rootProject.name}-$version-${target.loaderName}-$minecraftVersion")
+                        archiveVersion.set("")
+                        archiveClassifier.set("sources")
+                        from("src/common/main/java")
+                        from("src/common/$minecraftVersion/main/java")
+                        from("src/${target.loaderName}/$minecraftVersion/main/java")
+                    }
+                    artifact(sourcesJar) {
+                        classifier = "sources-${target.loaderName}-$minecraftVersion"
+                    }
+                }
             }
         }
     }
@@ -151,6 +169,7 @@ cloche.targets.forEach {
         archiveClassifier.set("javadoc")
         from(tasks.named<Javadoc>("${it.loaderName}${it.minecraftVersion.get().replace(":", "").replace(".", "")}Javadoc").get().destinationDir)
     }
+
 }
 
 val envFile = rootProject.file(".env")
@@ -163,6 +182,12 @@ val javadocJarsTask = tasks.register("javadocJars") {
     group = "build"
     description = "Assembles Javadoc JARs for all targets."
     dependsOn(cloche.targets.map { tasks.named<Jar>("${it.loaderName}${it.minecraftVersion.get().replace(":", "").replace(".", "")}JavadocJar") })
+}
+
+val sourcesJarsTask = tasks.register("sourcesJars") {
+    group = "build"
+    description = "Assembles sources JARs for all targets."
+    dependsOn(cloche.targets.map { tasks.named<Jar>("${it.loaderName}${it.minecraftVersion.get().replace(":", "").replace(".", "")}SourcesJar") })
 }
 
 publishMods {

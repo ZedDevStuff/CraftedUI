@@ -41,7 +41,6 @@ public class Reflection
 
 	public static Object resolve(Object target, String path)
 	{
-		long startTime = System.nanoTime();
 		if(target == null || path == null)
 			return null;
 		var classPaths = cachedPaths.computeIfAbsent(target.getClass(), ignored -> new java.util.HashMap<>());
@@ -94,9 +93,7 @@ public class Reflection
 			}
 			try
 			{
-						classPaths.put(path, new ReflectedPath(handles.toArray(new MethodHandle[0])));
-				long endTime = System.nanoTime();
-				System.out.println("Reflection.resolve took " + (endTime - startTime) + " nanoseconds.");
+				classPaths.put(path, new ReflectedPath(handles.toArray(new MethodHandle[0])));
 				return current;
 			}
 			catch (Throwable e)

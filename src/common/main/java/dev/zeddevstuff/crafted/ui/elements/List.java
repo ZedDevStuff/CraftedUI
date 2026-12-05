@@ -37,14 +37,14 @@ public class List extends ScrollView implements MetaElement
 
 	private TypedList<?> parseItems(String name, TypedList<?> ignored)
 	{
-		var value = ctx.getVar(TypedList.class, name);
-		return value == null ? null : value.value;
+		var value = ctx.resolveContextBinding(name, getBindingContext());
+		return value instanceof TypedList<?> typedList ? typedList : null;
 	}
 
 	private BindingExtractor parseExtractor(String name, BindingExtractor ignored)
 	{
-		var value = ctx.getVar(BindingExtractor.class, name);
-		return value == null ? null : value.value;
+		var value = ctx.resolveContextBinding(name, getBindingContext());
+		return value instanceof BindingExtractor bindingExtractor ? bindingExtractor : null;
 	}
 
 	private String parseString(String value, String ignored)

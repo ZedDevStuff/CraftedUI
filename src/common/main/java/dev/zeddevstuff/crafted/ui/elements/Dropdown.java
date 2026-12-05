@@ -52,17 +52,15 @@ public class Dropdown extends CraftedElement
 
 	private TypedList<?> parseList(String s, TypedList<?> list)
 	{
-		var obj = ctx.getVar(TypedList.class, s);
-		if(obj != null)
-			return obj.value;
-		return null;
+		var value = ctx.resolveContextBinding(s, getBindingContext());
+		return value instanceof TypedList<?> typedList ? typedList : null;
 	}
 
 	private IStringProvider parseFunction(String s, IStringProvider function)
 	{
-		var obj = ctx.getVar(IStringProvider.class, s);
-		if(obj != null)
-			return obj.value;
+		var value = ctx.resolveContextBinding(s, getBindingContext());
+		if(value instanceof IStringProvider stringProvider)
+			return stringProvider;
 		return Object::toString;
 	}
 
