@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "dev.zeddevstuff"
-version = "0.33.1"
+version = "0.34.0"
 
 repositories {
     mavenCentral()
@@ -93,7 +93,6 @@ cloche {
 // endregion
     targets.withType<FabricTarget>().configureEach {
         loaderVersion = "0.18.4"
-
         metadata {
             entrypoint("client", "dev.zeddevstuff.crafted.CraftedFabric")
         }
@@ -263,4 +262,11 @@ tasks.named("publishGithub").configure {
 }
 tasks.named("publishMods").configure {
     dependsOn(tasks.named("javadocJars"))
+}
+
+idea {
+    module {
+        isDownloadSources = true
+        isDownloadJavadoc = true
+    }
 }

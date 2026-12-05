@@ -41,6 +41,7 @@ public class CraftedScreen extends Screen
 		this.context = rootElement.ctx;
 		this.rootElementNode = null;
 		this.rootElement = rootElement;
+		rootElement.setDefaultBindingContext(this);
 		this.renderer = new CraftedRenderer(rootElement);
 		context.inputHandler.setRootElement(rootElement);
 		rootElement.refreshLayoutTree();
@@ -63,7 +64,7 @@ public class CraftedScreen extends Screen
 		hotReloadable.addListener((newValue) -> {
 			try
 			{
-				var newRoot = UIDocumentBuilder.buildTree(ctx, newValue);
+				var newRoot = UIDocumentBuilder.buildTreeWithDefaultContext(ctx, newValue, this);
 				this.rootElement = newRoot.as(CraftedRoot.class);
 				this.renderer = new CraftedRenderer(rootElement);
 				context.inputHandler.setRootElement(rootElement);
@@ -80,7 +81,7 @@ public class CraftedScreen extends Screen
 	protected void init()
 	{
 		initContext(context);
-		var rootElement = (CraftedRoot) UIDocumentBuilder.buildTree(context, rootElementNode);
+		var rootElement = (CraftedRoot) UIDocumentBuilder.buildTreeWithDefaultContext(context, rootElementNode, this);
 		this.rootElement = rootElement;
 		this.renderer = new CraftedRenderer(rootElement);
 		context.inputHandler.setRootElement(rootElement);

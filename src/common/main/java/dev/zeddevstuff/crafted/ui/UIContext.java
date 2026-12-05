@@ -9,7 +9,10 @@ import dev.zeddevstuff.crafted.utils.Typed;
 import javax.annotation.Nonnull;
 import java.util.HashMap;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Context class holding useful data and methods. <br>
@@ -23,6 +26,7 @@ public class UIContext
 	private final HashMap<String, Typed<?>> vars = new HashMap<>();
 	private final Deque<BindingScope> bindingScopes = new ArrayDeque<>();
 	private final Deque<ObjectContext> objectContexts = new ArrayDeque<>();
+	private final Deque<ObjectContext> defaultObjectContexts = new ArrayDeque<>();
 	public ColorTheme theme = ColorTheme.BLUE;
 	/**
 	 * The renderer to use for future elements created in this context.
@@ -118,6 +122,23 @@ public class UIContext
 		return objectContexts.isEmpty() ? null : objectContexts.peek().value();
 	}
 
+	public void pushDefaultObjectContext(Object context)
+	{
+		defaultObjectContexts.push(new ObjectContext(context));
+	}
+
+	public void popDefaultObjectContext()
+	{
+		if(defaultObjectContexts.isEmpty())
+			throw new IllegalStateException("No default object context is active.");
+		defaultObjectContexts.pop();
+	}
+
+	public Object getDefaultObjectContext()
+	{
+		return defaultObjectContexts.isEmpty() ? null : defaultObjectContexts.peek().value();
+	}
+
 	public Object resolveBinding(String name)
 	{
 		for(var scope : bindingScopes)
@@ -131,15 +152,26 @@ public class UIContext
 
 	public Object resolveContextBinding(String name)
 	{
-		return resolveContextBinding(name, getObjectContext());
+		var contexts = new ArrayList<>();
+		if(!objectContexts.isEmpty())
+			contexts.add(objectContexts.peek().value());
+		if(!defaultObjectContexts.isEmpty())
+			contexts.add(defaultObjectContexts.peek().value());
+		return resolveContextBindingInContexts(name, contexts);
 	}
 
 	public boolean hasContextBinding(String name, Object objectContext)
 	{
+		return hasContextBindingInContexts(name, Collections.singletonList(objectContext));
+	}
+
+	public boolean hasContextBindingInContexts(String name, Iterable<?> objectContexts)
+	{
 		var dotIndex = name.indexOf('.');
 		var firstPart = dotIndex < 0 ? name : name.substring(0, dotIndex);
-		if(Reflection.hasMember(objectContext, firstPart))
-			return true;
+		for(var objectContext : objectContexts)
+			if(Reflection.hasMember(objectContext, firstPart))
+				return true;
 		if(resolveBinding(name) != null || vars.containsKey(name))
 			return true;
 		return dotIndex > 0 && vars.containsKey(firstPart);
@@ -147,10 +179,16 @@ public class UIContext
 
 	public Object resolveContextBinding(String name, Object objectContext)
 	{
+		return resolveContextBindingInContexts(name, Collections.singletonList(objectContext));
+	}
+
+	public Object resolveContextBindingInContexts(String name, Iterable<?> objectContexts)
+	{
 		var dotIndex = name.indexOf('.');
 		var firstPart = dotIndex < 0 ? name : name.substring(0, dotIndex);
-		if(Reflection.hasMember(objectContext, firstPart))
-			return Reflection.resolve(objectContext, name);
+		for(var objectContext : objectContexts)
+			if(Reflection.hasMember(objectContext, firstPart))
+				return Reflection.resolve(objectContext, name);
 		var value = resolveBinding(name);
 		if(value != null)
 			return value;

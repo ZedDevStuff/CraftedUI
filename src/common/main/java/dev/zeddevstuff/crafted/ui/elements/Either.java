@@ -38,8 +38,8 @@ public class Either extends CraftedElement implements MetaElement
 		if(templateNodes.length != 2)
 			throw new IllegalArgumentException("Either requires exactly two child templates.");
 		this.templateNodes = templateNodes.clone();
-		first = UIDocumentBuilder.buildTree(ctx, templateNodes[0], getBindingContext());
-		second = UIDocumentBuilder.buildTree(ctx, templateNodes[1], getBindingContext());
+		first = UIDocumentBuilder.buildTreeWithDefaultContext(ctx, templateNodes[0], getBindingContext(), getDefaultBindingContext());
+		second = UIDocumentBuilder.buildTreeWithDefaultContext(ctx, templateNodes[1], getBindingContext(), getDefaultBindingContext());
 		updateActive();
 	}
 

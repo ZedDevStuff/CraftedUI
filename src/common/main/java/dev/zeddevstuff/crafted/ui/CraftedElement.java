@@ -38,6 +38,7 @@ public abstract class CraftedElement
 	private Object dataContext;
 	private Object contextOverride;
 	private boolean hasContextOverride;
+	private Object defaultBindingContext;
 	public CraftedElement getParent() { return parent; }
 	public Object getDataContext() { return dataContext; }
 	public void setDataContext(Object dataContext)
@@ -73,7 +74,29 @@ public abstract class CraftedElement
 				return ancestor.contextOverride;
 		if(dataContext != null)
 			return dataContext;
-		return parent == null ? null : parent.getBindingContext();
+		return parent == null ? getDefaultBindingContext() : parent.getBindingContext();
+	}
+	public Object getDefaultBindingContext()
+	{
+		var root = getRoot();
+		return root.defaultBindingContext != null ? root.defaultBindingContext : ctx.getDefaultObjectContext();
+	}
+	public void setDefaultBindingContext(Object context)
+	{
+		var root = getRoot();
+		root.defaultBindingContext = context;
+		root.refreshContextBindings();
+	}
+	public List<Object> getBindingContexts()
+	{
+		var contexts = new ArrayList<Object>(2);
+		var bindingContext = getBindingContext();
+		if(bindingContext != null)
+			contexts.add(bindingContext);
+		var defaultContext = getDefaultBindingContext();
+		if(defaultContext != null && defaultContext != bindingContext)
+			contexts.add(defaultContext);
+		return contexts;
 	}
 	protected final List<CraftedElement> children = new ArrayList<>();
 	private long treeVersion;
@@ -400,13 +423,19 @@ public abstract class CraftedElement
 					continue;
 				}
 				unbind(entry.getKey());
-				var boundValue = ctx.resolveContextBinding(attributeValue, getBindingContext());
+				if(!attributeValue.startsWith("$"))
+				{
+					prop.setFromString(attributeValue);
+					continue;
+				}
+				var expression = attributeValue.substring(1);
+				var boundValue = ctx.resolveContextBindingInContexts(expression, getBindingContexts());
 				if(boundValue != null)
 				{
 					if(boundValue instanceof String)
 						prop.setFromString((String) boundValue);
 					else if(prop.getType() != Object.class && !prop.getType().isInstance(boundValue))
-						throw new IllegalArgumentException("Invalid bound value for prop " + prop.getName() + ": " + boundValue);
+						throw new IllegalArgumentException("Invalid bound value for prop " + prop.getName() + ": " + boundValue + " (expected type: " + prop.getType().getName() + "), but got " + boundValue.getClass().getName());
 					else
 					{
 						@SuppressWarnings("rawtypes")
@@ -415,7 +444,7 @@ public abstract class CraftedElement
 					}
 				}
 				else
-					prop.setFromString(entry.getValue());
+					prop.setFromString(expression);
 			}
 		}
 	}
@@ -425,9 +454,9 @@ public abstract class CraftedElement
 	{
 		unbind(name);
 		pendingBindings.removeIf(pending -> pending.name().equals(name));
-		var bindingContext = getBindingContext();
-		var hasContextSource = ctx.hasContextBinding(sourceName, bindingContext);
-		var source = ctx.resolveContextBinding(sourceName, bindingContext);
+		var bindingContexts = getBindingContexts();
+		var hasContextSource = ctx.hasContextBindingInContexts(sourceName, bindingContexts);
+		var source = ctx.resolveContextBindingInContexts(sourceName, bindingContexts);
 		var dotIndex = sourceName.indexOf('.');
 		if(dotIndex > 0 && !hasContextSource)
 		{
@@ -455,7 +484,7 @@ public abstract class CraftedElement
 		if(source instanceof IObservableProp sourceProp)
 		{
 			if(target.getType() != Object.class && sourceProp.get() != null && !target.getType().isInstance(sourceProp.get()))
-				throw new IllegalArgumentException("Invalid bound value for prop " + target.getName() + ": " + sourceProp.get());
+				throw new IllegalArgumentException("Invalid bound value for prop " + target.getName() + ": " + sourceProp.get() + " (expected type: " + target.getType().getName() + "), but got " + sourceProp.getType().getName());
 			var binding = new Binding(target, sourceProp);
 			bindings.put(name, binding);
 			contextBindingSources.put(name, sourceName);
@@ -464,7 +493,7 @@ public abstract class CraftedElement
 		}
 		if(!hasContextSource)
 			throw new IllegalArgumentException("Binding source '" + sourceName + "' is not observable.");
-		var manualBinding = new ManualBinding(target, () -> ctx.resolveContextBinding(sourceName, getBindingContext()));
+		var manualBinding = new ManualBinding(target, () -> ctx.resolveContextBindingInContexts(sourceName, getBindingContexts()));
 		manualBindings.put(name, manualBinding);
 		contextBindingSources.put(name, sourceName);
 		manualBinding.refresh();
@@ -476,7 +505,7 @@ public abstract class CraftedElement
 			return;
 		for(var pending : new ArrayList<>(pendingBindings))
 		{
-			if(ctx.hasContextBinding(pending.sourceName(), getBindingContext()))
+			if(ctx.hasContextBindingInContexts(pending.sourceName(), getBindingContexts()))
 			{
 				pendingBindings.remove(pending);
 				bind(pending.name(), pending.target(), pending.sourceName());
@@ -587,7 +616,7 @@ public abstract class CraftedElement
 		private void applySourceValue(Object value)
 		{
 			if(value != null && target.getType() != Object.class && !target.getType().isInstance(value))
-				throw new IllegalArgumentException("Invalid bound value for prop " + target.getName() + ": " + value);
+				throw new IllegalArgumentException("Invalid bound value for prop " + target.getName() + ": " + value + " (expected type: " + target.getType().getName() + "), but got " + value.getClass().getName());
 			updating = true;
 			try
 			{

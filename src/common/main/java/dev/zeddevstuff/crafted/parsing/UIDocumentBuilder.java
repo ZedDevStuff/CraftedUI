@@ -22,6 +22,36 @@ public class UIDocumentBuilder
 			ctx.popObjectContext();
 		}
 	}
+	public static CraftedElement buildTreeWithDefaultContext(UIContext ctx, ParsedNode rootNode, Object defaultContext)
+	{
+		ctx.pushDefaultObjectContext(defaultContext);
+		try
+		{
+			var root = buildElementRecursive(ctx, rootNode);
+			root.setDefaultBindingContext(defaultContext);
+			return root;
+		}
+		finally
+		{
+			ctx.popDefaultObjectContext();
+		}
+	}
+	public static CraftedElement buildTreeWithDefaultContext(UIContext ctx, ParsedNode rootNode, Object dataContext, Object defaultContext)
+	{
+		ctx.pushDefaultObjectContext(defaultContext);
+		ctx.pushObjectContext(dataContext);
+		try
+		{
+			var root = buildElementRecursive(ctx, rootNode);
+			root.setDefaultBindingContext(defaultContext);
+			return root;
+		}
+		finally
+		{
+			ctx.popObjectContext();
+			ctx.popDefaultObjectContext();
+		}
+	}
 	private static CraftedElement buildElement(UIContext ctx, ParsedNode node)
 	{
 		return ctx.crafted.elements.createElement(ctx, node.tag(), node.attributes());
