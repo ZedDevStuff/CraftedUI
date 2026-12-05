@@ -51,6 +51,10 @@
                 </Box>
             </Tab>
             <Tab title="Display" gap="4" flexDirection="row" flexWrap="wrap" padding="2">
+                <Text>This is some sample text</Text>
+                <Box width="50">
+                <RichText text="&lt;color=red&gt;This is red text&lt;/color&gt; and [color=green]this is green text[/color]." />
+                </Box>
                 <Image size="32" src="minecraft:textures/block/grass_block_side.png" />
                 <Image size="32" src="minecraft:textures/block/diamond_block.png" />
                 <Image size="32" src="minecraft:textures/block/gold_block.png" />

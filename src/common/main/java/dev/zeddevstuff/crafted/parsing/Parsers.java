@@ -5,11 +5,14 @@ import dev.zeddevstuff.crafted.types.Color;
 import dev.zeddevstuff.crafted.types.StyleLength2;
 import dev.zeddevstuff.crafted.types.StyleLength4;
 import dev.zeddevstuff.crafted.types.StyleSizeLength2;
+import dev.zeddevstuff.crafted.ui.richtext.RichText;
+import dev.zeddevstuff.crafted.ui.richtext.RichTextStyle;
 import org.appliedenergistics.yoga.*;
 import org.appliedenergistics.yoga.style.StyleLength;
 import org.appliedenergistics.yoga.style.StyleSizeLength;
 
 import java.util.Locale;
+import java.util.ArrayDeque;
 
 public class Parsers
 {
@@ -34,6 +37,122 @@ public class Parsers
 		{
 			return defaultValue;
 		}
+	}
+	private record RichTextTag(String name, String value, boolean closing) {}
+	private record RichTextStyleFrame(String name, RichTextStyle previousStyle) {}
+
+	public static RichText parseRichText(String value, RichText defaultValue)
+	{
+		if(value == null)
+			return defaultValue;
+		try
+		{
+			var builder = RichText.builder();
+			var styles = new ArrayDeque<RichTextStyleFrame>();
+			var style = RichTextStyle.DEFAULT;
+			int textStart = 0;
+			int cursor = 0;
+			while(cursor < value.length())
+			{
+				int angleOpen = value.indexOf('<', cursor);
+				int bracketOpen = value.indexOf('[', cursor);
+				if(angleOpen < 0 && bracketOpen < 0)
+					break;
+				boolean angleTag = bracketOpen < 0 || angleOpen >= 0 && angleOpen < bracketOpen;
+				int open = angleTag ? angleOpen : bracketOpen;
+				char closingDelimiter = angleTag ? '>' : ']';
+				int close = value.indexOf(closingDelimiter, open + 1);
+				if(close < 0)
+				{
+					cursor = open + 1;
+					continue;
+				}
+				var tag = parseRichTextTag(value.substring(open + 1, close));
+				if(tag == null)
+				{
+					cursor = open + 1;
+					continue;
+				}
+
+				builder.append(value.substring(textStart, open), style);
+				if(tag.closing())
+				{
+					if(!styles.isEmpty() && styles.peek().name().equals(tag.name()))
+						style = styles.pop().previousStyle();
+					else
+						builder.append(value.substring(open, close + 1), style);
+				}
+				else
+				{
+					var nextStyle = applyRichTextTag(tag, style);
+					if(nextStyle == null)
+						builder.append(value.substring(open, close + 1), style);
+					else
+					{
+						styles.push(new RichTextStyleFrame(tag.name(), style));
+						style = nextStyle;
+					}
+				}
+				cursor = close + 1;
+				textStart = cursor;
+			}
+			builder.append(value.substring(textStart), style);
+			return builder.build();
+		}
+		catch(Exception e)
+		{
+			return defaultValue;
+		}
+	}
+
+	private static RichTextTag parseRichTextTag(String source)
+	{
+		String raw = source.trim();
+		boolean closing = raw.startsWith("/");
+		if(closing)
+			raw = raw.substring(1).trim();
+		int separator = raw.indexOf('=');
+		String name = (separator < 0 ? raw : raw.substring(0, separator)).trim().toLowerCase(Locale.ROOT);
+		String value = separator < 0 ? null : raw.substring(separator + 1).trim();
+		if(value != null && value.length() >= 2)
+		{
+			char first = value.charAt(0);
+			char last = value.charAt(value.length() - 1);
+			if((first == '\'' && last == '\'') || (first == '"' && last == '"'))
+				value = value.substring(1, value.length() - 1).trim();
+		}
+		boolean takesValue = name.equals("color") || name.equals("background") || name.equals("font");
+		if(name.isEmpty() || (closing ? value != null : takesValue != (value != null)))
+			return null;
+		if(!takesValue && !name.equals("b") && !name.equals("bold") && !name.equals("i") && !name.equals("italic")
+			&& !name.equals("u") && !name.equals("underline") && !name.equals("s") && !name.equals("strike")
+			&& !name.equals("strikethrough") && !name.equals("code"))
+			return null;
+		if(!closing && takesValue && (value == null || value.isEmpty()))
+			return null;
+		return new RichTextTag(name, value, closing);
+	}
+
+	private static RichTextStyle applyRichTextTag(RichTextTag tag, RichTextStyle style)
+	{
+		return switch(tag.name())
+		{
+			case "b", "bold" -> style.withBold(true);
+			case "i", "italic" -> style.withItalic(true);
+			case "u", "underline" -> style.withUnderlined(true);
+			case "s", "strike", "strikethrough" -> style.withStrikethrough(true);
+			case "color" -> {
+				Color color = Color.tryParse(tag.value(), null);
+				yield color == null ? null : style.withForeground(color);
+			}
+			case "background" -> {
+				Color color = Color.tryParse(tag.value(), null);
+				yield color == null ? null : style.withBackground(color);
+			}
+			case "font" -> style.withFontFamily(tag.value());
+			case "code" -> style.withFontFamily("minecraft:uniform").withBackground(new Color(32, 32, 32));
+			default -> null;
+		};
 	}
 	public static Integer parseInt(String value, Integer defaultValue)
 	{

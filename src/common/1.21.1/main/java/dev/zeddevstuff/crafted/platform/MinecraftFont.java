@@ -1,8 +1,14 @@
 package dev.zeddevstuff.crafted.platform;
 
+import dev.zeddevstuff.crafted.types.Color;
 import dev.zeddevstuff.crafted.types.Float2;
+import dev.zeddevstuff.crafted.ui.richtext.RichText;
+import dev.zeddevstuff.crafted.ui.richtext.RichTextStyle;
 import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.ResourceLocation;
 
 public class MinecraftFont implements IFont
 {
@@ -33,5 +39,41 @@ public class MinecraftFont implements IFont
 				maxWidth = Math.max(maxWidth, Math.max(0, font.width(line) - 1));
 			return new Float2(maxWidth * fontScale, font.wordWrapHeight(text, (int)wrapWidth));
 		}
+	}
+
+	@Override
+	public Float2 measureText(RichText text, float fontScale, float wrapWidth)
+	{
+		if(text.isEmpty())
+			return new Float2(0, 0);
+
+		var component = Component.empty();
+		for(var span : text.spans())
+			component.append(styledText(span.text(), span.style(), null));
+
+		if(wrapWidth <= 0)
+			return new Float2(Math.max(0, font.width(component) - 1) * fontScale, font.lineHeight * fontScale);
+
+		var nativeWrapWidth = wrapWidth / fontScale;
+		var lines = font.getSplitter().splitLines(component, (int)nativeWrapWidth, Style.EMPTY);
+		var maxWidth = 0;
+		for(var line : lines)
+			maxWidth = Math.max(maxWidth, Math.max(0, font.width(line) - 1));
+		return new Float2(maxWidth * fontScale, lines.size() * font.lineHeight * fontScale);
+	}
+
+	public Component styledText(String text, RichTextStyle style, Color foregroundOverride)
+	{
+		Style minecraftStyle = Style.EMPTY;
+		Color foreground = foregroundOverride != null ? foregroundOverride : style.foreground();
+		if(foreground != null)
+			minecraftStyle = minecraftStyle.withColor(TextColor.fromRgb(foreground.toArgbInt() & 0xFFFFFF));
+		minecraftStyle = minecraftStyle.withBold(style.bold())
+			.withItalic(style.italic())
+			.withUnderlined(style.underlined())
+			.withStrikethrough(style.strikethrough());
+		if(style.fontFamily() != null)
+			minecraftStyle = minecraftStyle.withFont(ResourceLocation.parse(style.fontFamily()));
+		return Component.literal(text).setStyle(minecraftStyle);
 	}
 }

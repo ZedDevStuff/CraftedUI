@@ -5,9 +5,14 @@ import com.mojang.math.Axis;
 import dev.zeddevstuff.crafted.types.Color;
 import dev.zeddevstuff.crafted.types.Rect;
 import dev.zeddevstuff.crafted.types.TextSettings;
+import dev.zeddevstuff.crafted.ui.richtext.RichText;
+import dev.zeddevstuff.crafted.ui.richtext.RichTextStyle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+
+import java.text.BreakIterator;
+import java.util.Locale;
 
 public class MinecraftCanvas implements ICanvas
 {
@@ -84,6 +89,88 @@ public class MinecraftCanvas implements ICanvas
 		}
 		else
 			throw new IllegalArgumentException("Unsupported font type: " + settings.font().getClass().getName());
+	}
+
+	@Override
+	public void drawText(RichText text, int x, int y, TextSettings settings, Color color)
+	{
+		if(settings.font() == null || text.isEmpty())
+			return;
+		if(!(settings.font() instanceof MinecraftFont font))
+			throw new IllegalArgumentException("Unsupported font type: " + settings.font().getClass().getName());
+
+		int[] cursor = { x, y };
+		int lineStartX = x;
+		for(var span : text.spans())
+		{
+			String value = span.text();
+			int start = 0;
+			while(start < value.length())
+			{
+				int newline = value.indexOf('\n', start);
+				int end = newline < 0 ? value.length() : newline;
+				drawRichTextLine(value.substring(start, end), span.style(), cursor, lineStartX, settings, color, font);
+				if(newline < 0)
+					break;
+				cursor[0] = lineStartX;
+				cursor[1] += font.font.lineHeight;
+				start = newline + 1;
+			}
+		}
+	}
+
+	private void drawRichTextLine(String text, RichTextStyle style, int[] cursor, int lineStartX,
+								  TextSettings settings, Color color, MinecraftFont font)
+	{
+		if(text.isEmpty())
+			return;
+		var breaker = BreakIterator.getLineInstance(Locale.ROOT);
+		breaker.setText(text);
+		int start = breaker.first();
+		for(int end = breaker.next(); end != BreakIterator.DONE; start = end, end = breaker.next())
+		{
+			String part = text.substring(start, end);
+			Component component = font.styledText(part, style, null);
+			int width = font.font.width(component);
+			if(settings.shouldWrap() && cursor[0] > lineStartX
+				&& cursor[0] + width > lineStartX + settings.wrapWidth())
+			{
+				cursor[0] = lineStartX;
+				cursor[1] += font.font.lineHeight;
+			}
+			if(settings.shouldWrap() && cursor[0] == lineStartX && width > settings.wrapWidth())
+			{
+				for(int offset = 0; offset < part.length();)
+				{
+					int codePoint = part.codePointAt(offset);
+					String character = new String(Character.toChars(codePoint));
+					Component characterComponent = font.styledText(character, style, null);
+					int characterWidth = font.font.width(characterComponent);
+					if(cursor[0] > lineStartX && cursor[0] + characterWidth > lineStartX + settings.wrapWidth())
+					{
+						cursor[0] = lineStartX;
+						cursor[1] += font.font.lineHeight;
+					}
+					drawRichTextPart(characterComponent, character, style, cursor, characterWidth, settings, color, font);
+					offset += Character.charCount(codePoint);
+				}
+			}
+			else
+				drawRichTextPart(component, part, style, cursor, width, settings, color, font);
+		}
+	}
+
+	private void drawRichTextPart(Component component, String value, RichTextStyle style, int[] cursor,
+								  int width, TextSettings settings, Color color, MinecraftFont font)
+	{
+		if(style.background() != null)
+			graphics.fill(cursor[0], cursor[1], cursor[0] + width, cursor[1] + font.font.lineHeight, style.background().toArgbInt());
+		if(settings.shadow())
+			graphics.drawString(font.font, font.styledText(value, style, settings.shadowColor()),
+				cursor[0] + settings.shadowDirection().x, cursor[1] + settings.shadowDirection().y,
+				settings.shadowColor().toArgbInt(), false);
+		graphics.drawString(font.font, component, cursor[0], cursor[1], color.toArgbInt(), false);
+		cursor[0] += width;
 	}
 
 	@Override

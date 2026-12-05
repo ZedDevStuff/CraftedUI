@@ -22,6 +22,7 @@
   - [-] Essential elements
     - [x] Box
     - [x] Text
+      - [x] RichText
     - [x] Image
     - [x] Button
     - [x] Input

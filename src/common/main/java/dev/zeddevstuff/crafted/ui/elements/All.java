@@ -9,6 +9,7 @@ public class All
 		CraftedRoot.register(crafted);
 		Box.register(crafted);
 		Text.register(crafted);
+		RichText.register(crafted);
 		Button.register(crafted);
 		Checkbox.register(crafted);
 		Input.register(crafted);

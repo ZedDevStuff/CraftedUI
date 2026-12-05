@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "dev.zeddevstuff"
-version = "0.34.0"
+version = "0.35.0"
 
 repositories {
     mavenCentral()
@@ -99,6 +99,7 @@ cloche {
     }
 
     targets.configureEach {
+        withSourcesJar()
         minecraftVersion = name.split(":").last()
 
         mappings {
@@ -137,23 +138,23 @@ cloche {
                 artifactId = rootProject.name
                 version = project.version.toString()
 
-                cloche.targets.forEach { target ->
-                    val minecraftVersion = target.minecraftVersion.get()
-                    val targetName = "${target.loaderName}${minecraftVersion.replace(":", "").replace(".", "") }"
-                    val sourcesJar = tasks.register<Jar>("${targetName}SourcesJar") {
-                        group = "build"
-                        description = "Assembles a sources JAR for the $targetName target."
-                        archiveBaseName.set("${rootProject.name}-$version-${target.loaderName}-$minecraftVersion")
-                        archiveVersion.set("")
-                        archiveClassifier.set("sources")
-                        from("src/common/main/java")
-                        from("src/common/$minecraftVersion/main/java")
-                        from("src/${target.loaderName}/$minecraftVersion/main/java")
-                    }
-                    artifact(sourcesJar) {
-                        classifier = "sources-${target.loaderName}-$minecraftVersion"
-                    }
-                }
+//                cloche.targets.forEach { target ->
+//                    val minecraftVersion = target.minecraftVersion.get()
+//                    val targetName = "${target.loaderName}${minecraftVersion.replace(":", "").replace(".", "") }"
+//                    val sourcesJar = tasks.register<Jar>("${targetName}SourcesJar") {
+//                        group = "build"
+//                        description = "Assembles a sources JAR for the $targetName target."
+//                        archiveBaseName.set("${rootProject.name}-$version-${target.loaderName}-$minecraftVersion")
+//                        archiveVersion.set("")
+//                        archiveClassifier.set("sources")
+//                        from("src/common/main/java")
+//                        from("src/common/$minecraftVersion/main/java")
+//                        from("src/${target.loaderName}/$minecraftVersion/main/java")
+//                    }
+//                    artifact(sourcesJar) {
+//                        classifier = "sources-${target.loaderName}-$minecraftVersion"
+//                    }
+//                }
             }
         }
     }
@@ -183,11 +184,11 @@ val javadocJarsTask = tasks.register("javadocJars") {
     dependsOn(cloche.targets.map { tasks.named<Jar>("${it.loaderName}${it.minecraftVersion.get().replace(":", "").replace(".", "")}JavadocJar") })
 }
 
-val sourcesJarsTask = tasks.register("sourcesJars") {
-    group = "build"
-    description = "Assembles sources JARs for all targets."
-    dependsOn(cloche.targets.map { tasks.named<Jar>("${it.loaderName}${it.minecraftVersion.get().replace(":", "").replace(".", "")}SourcesJar") })
-}
+//val sourcesJarsTask = tasks.register("sourcesJars") {
+//    group = "build"
+//    description = "Assembles sources JARs for all targets."
+//    dependsOn(cloche.targets.map { tasks.named<Jar>("${it.loaderName}${it.minecraftVersion.get().replace(":", "").replace(".", "")}SourcesJar") })
+//}
 
 publishMods {
     //dryRun.set(true)
@@ -266,7 +267,7 @@ tasks.named("publishMods").configure {
 
 idea {
     module {
-        isDownloadSources = true
+        //isDownloadSources = true
         isDownloadJavadoc = true
     }
 }
