@@ -11,7 +11,7 @@ public class ObservableObject implements INotifyPropertyChanged, IEventHandlerSo
 	private final Event<PropertyChangedEventArgs> propertyChanged = new Event<>(key, PropertyChangedEventArgs.class);
 	private final Map<String, Object> handlers = new HashMap<>();
 
-	protected <T> T $handler(Class<T> type, String name, T callback)
+	protected <T> T handle(Class<T> type, String name, T callback)
 	{
 		handlers.put(name, type.cast(callback));
 		return callback;

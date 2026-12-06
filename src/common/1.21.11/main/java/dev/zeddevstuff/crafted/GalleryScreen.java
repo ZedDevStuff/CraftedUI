@@ -34,24 +34,24 @@ public class GalleryScreen extends CraftedScreen
 		public final Property<Dropdown.IStringProvider> keymappingName = declare(Dropdown.IStringProvider.class, "keymappingName",
 			value -> value instanceof KeyMappingViewModel keyMapping ? keyMapping.label.get() : String.valueOf(value));
 
-		private final IClickEventHandler exitHandler = $handler(IClickEventHandler.class, "exit", this::onExit);
+		private final IClickEventHandler exitHandler = handle(IClickEventHandler.class, "exit", this::onExit);
 		private void onExit(ClickEvent event)
 		{
 			Minecraft.getInstance().screen.onClose();
 		}
-		private final IClickEventHandler copySchemaHandler = $handler(IClickEventHandler.class, "copySchema", this::onCopySchema);
+		private final IClickEventHandler copySchemaHandler = handle(IClickEventHandler.class, "copySchema", this::onCopySchema);
 		private void onCopySchema(ClickEvent event)
 		{
 			var schema = SchemaGenerator.generateSchema(Crafted.defaultInstance());
 			event.getTarget().ctx.crafted.clipboard.set(schema);
 			event.getTarget().ctx.crafted.logger.info("Schema copied to clipboard!");
 		}
-		private final IClickEventHandler sayHiHandler = $handler(IClickEventHandler.class, "sayHi", this::onSayHi);
+		private final IClickEventHandler sayHiHandler = handle(IClickEventHandler.class, "sayHi", this::onSayHi);
 		private void onSayHi(ClickEvent event)
 		{
 			event.getTarget().ctx.crafted.logger.info("Hi!");
 		}
-		private final ISubmitEventHandler printSubmitHandler = $handler(ISubmitEventHandler.class, "printSubmit", this::onPrintSubmit);
+		private final ISubmitEventHandler printSubmitHandler = handle(ISubmitEventHandler.class, "printSubmit", this::onPrintSubmit);
 		private void onPrintSubmit(SubmitEvent event)
 		{
 			event.getTarget().ctx.crafted.logger.info("Submitted value: '" + event.getTargetAs(Input.class).value.get() + "'");
