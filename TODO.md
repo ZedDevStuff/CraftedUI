@@ -31,6 +31,7 @@
     - [x] ScrollView
       - [x] List (ScrollView with an item template)
     - [-] Dropdown
+  - [ ] Minecraft menu functionality (inventory)
   - [-] Extra elements
     - [x] Conditional
     - [x] Either (Conditional with 2 branches)
