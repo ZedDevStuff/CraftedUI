@@ -3,6 +3,7 @@ package dev.zeddevstuff.crafted.ui;
 import dev.zeddevstuff.crafted.Crafted;
 import dev.zeddevstuff.crafted.input.InputHandler;
 import dev.zeddevstuff.crafted.types.ColorTheme;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.IEventHandlerSource;
 import dev.zeddevstuff.crafted.mvvm.componentmodel.INotifyPropertyChanged;
 import java.util.HashMap;
 import java.util.ArrayDeque;
@@ -44,6 +45,22 @@ public class UIContext
 	}
 	public <T> T getHandler(Class<T> type, String name)
 	{
+		var objectContext = getObjectContext();
+		if(objectContext instanceof IEventHandlerSource source)
+		{
+			var callback = source.getHandler(type, name);
+			if(callback != null)
+				return callback;
+		}
+
+		var defaultObjectContext = getDefaultObjectContext();
+		if(defaultObjectContext instanceof IEventHandlerSource source)
+		{
+			var callback = source.getHandler(type, name);
+			if(callback != null)
+				return callback;
+		}
+
 		var callback = handlers.get(name);
 		return callback == null
 			? null

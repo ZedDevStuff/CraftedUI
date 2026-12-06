@@ -5,10 +5,24 @@ import dev.zeddevstuff.crafted.utils.Event;
 import java.util.HashMap;
 import java.util.Map;
 
-public class ObservableObject implements INotifyPropertyChanged
+public class ObservableObject implements INotifyPropertyChanged, IEventHandlerSource
 {
 	private final static Object key = new Object();
 	private final Event<PropertyChangedEventArgs> propertyChanged = new Event<>(key, PropertyChangedEventArgs.class);
+	private final Map<String, Object> handlers = new HashMap<>();
+
+	protected <T> T $handler(Class<T> type, String name, T callback)
+	{
+		handlers.put(name, type.cast(callback));
+		return callback;
+	}
+	@Override
+	public <T> T getHandler(Class<T> type, String name)
+	{
+		var handler = handlers.get(name);
+		return handler == null ? null : type.cast(handler);
+	}
+
 	@Override
 	public Event<PropertyChangedEventArgs> propertyChanged()
 	{
