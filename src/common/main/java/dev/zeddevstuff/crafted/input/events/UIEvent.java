@@ -1,12 +1,13 @@
 package dev.zeddevstuff.crafted.input.events;
 
 import dev.zeddevstuff.crafted.ui.CraftedElement;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.INotifyPropertyChanged;
 
 public abstract class UIEvent
 {
 	private final CraftedElement target;
 	public CraftedElement getTarget() { return target; }
-	public Object getDataContext()
+	public INotifyPropertyChanged getDataContext()
 	{
 		var element = currentTarget != null ? currentTarget : target;
 		return element == null ? null : element.getBindingContext();

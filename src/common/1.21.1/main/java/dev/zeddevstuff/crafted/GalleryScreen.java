@@ -4,28 +4,53 @@ import dev.zeddevstuff.crafted.input.events.ClickEvent;
 import dev.zeddevstuff.crafted.input.events.IClickEventHandler;
 import dev.zeddevstuff.crafted.input.events.ISubmitEventHandler;
 import dev.zeddevstuff.crafted.input.events.SubmitEvent;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.ObservableObject;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.Property;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.ObservableCollection;
 import dev.zeddevstuff.crafted.parsing.XmlParser;
 import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.elements.*;
 import dev.zeddevstuff.crafted.utils.HotReloadable;
-import dev.zeddevstuff.crafted.utils.Reflection;
 import dev.zeddevstuff.crafted.utils.SchemaGenerator;
-import dev.zeddevstuff.crafted.utils.TypedList;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
 import java.nio.file.Path;
-import java.util.List;
 
 public class GalleryScreen extends CraftedScreen
 {
-	private final TypedList<KeyMapping> keymappings = var("keymappings", new TypedList<>(KeyMapping.class, List.of(Minecraft.getInstance().options.keyMappings)));
-	private final Dropdown.IStringProvider keymappingName = var(Dropdown.IStringProvider.class, "keymappingName", value -> value instanceof KeyMapping km ? context.crafted.localization.get(km.getName()) : value.toString());
 	public GalleryScreen()
 	{
 		super(new UIContext(), HotReloadable.parsesStringInto(
 			Path.of(System.getProperty("user.dir"), "..", "src", "common", "main", "resources", "assets", "crafted_ui", "ui", "Gallery.xml"),
-			XmlParser::parse, Crafted.defaultInstance().getLoader(Crafted.class).getDocument("/assets/crafted_ui/ui/Gallery.xml").get()));
+			XmlParser::parse, Crafted.defaultInstance().getLoader(Crafted.class).getDocument("/assets/crafted_ui/ui/Gallery.xml").get()), new GalleryViewModel());
+	}
+
+	private static final class GalleryViewModel extends ObservableObject
+	{
+		public final Property<Boolean> showPrimary = declare(Boolean.class, "showPrimary", true);
+		public final Property<ObservableCollection<KeyMappingViewModel>> keymappings = declare("keymappings", createKeymappings());
+		public final Property<ObservableCollection<KeyMappingViewModel>> testOptions = declare("testOptions", new ObservableCollection<>());
+		public final Property<Dropdown.IStringProvider> keymappingName = declare(Dropdown.IStringProvider.class, "keymappingName",
+			value -> value instanceof KeyMappingViewModel keyMapping ? keyMapping.label.get() : String.valueOf(value));
+
+		private static ObservableCollection<KeyMappingViewModel> createKeymappings()
+		{
+			var keymappings = new ObservableCollection<KeyMappingViewModel>();
+			for(var keyMapping : Minecraft.getInstance().options.keyMappings)
+				keymappings.add(new KeyMappingViewModel(keyMapping));
+			return keymappings;
+		}
+	}
+
+	private static final class KeyMappingViewModel extends ObservableObject
+	{
+		public final Property<String> label;
+
+		private KeyMappingViewModel(KeyMapping keyMapping)
+		{
+			label = declare("label", Crafted.defaultInstance().localization.get(keyMapping.getName()));
+		}
 	}
 
 	private final IClickEventHandler exitHandler = handle(IClickEventHandler.class, "exit", this::onExit);

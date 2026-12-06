@@ -7,7 +7,7 @@ import dev.zeddevstuff.crafted.annotations.Description;
 import dev.zeddevstuff.crafted.parsing.UIDocumentBuilder;
 import dev.zeddevstuff.crafted.parsing.ParsedNode;
 import dev.zeddevstuff.crafted.ui.*;
-import dev.zeddevstuff.crafted.utils.TypedList;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.ObservableCollection;
 
 import java.util.Map;
 
@@ -15,13 +15,11 @@ import java.util.Map;
 @Description("Displays a list of items using a template for each item.")
 public class List extends ScrollView implements MetaElement
 {
-	public final Prop<TypedList<?>> items = registerProp(TypedList.class, "items", null, this::parseItems);
-	public final Prop<BindingExtractor> extractor = registerProp(BindingExtractor.class, "extractor", null, this::parseExtractor);
-	public final Prop<String> bindingPrefix = registerProp("bindingPrefix", "", this::parseString);
+	public final Prop<ObservableCollection<?>> items = registerProp(ObservableCollection.class, "items", null, this::parseItems);
 
 	private ParsedNode templateNode;
-	private TypedList<?> observedItems;
-	private final TypedList.IValuesChangeListener<Object> itemsChangeListener = this::itemsChanged;
+	private ObservableCollection<?> observedItems;
+	private final ObservableCollection.CollectionChangedListener itemsChangeListener = this::itemsChanged;
 
 	public List(UIContext ctx, Map<String, String> attributes)
 	{
@@ -29,27 +27,14 @@ public class List extends ScrollView implements MetaElement
 		items.addListener((prop, oldValue, newValue) -> {
 			stopObserving(oldValue);
 			startObserving(newValue);
-			if(extractor.isNull())
-				extractor.set(BindingExtractor.Reflection.of(items.get().getElementType(), false, true));
 			refresh();
 		});
 	}
 
-	private TypedList<?> parseItems(String name, TypedList<?> ignored)
+	private ObservableCollection<?> parseItems(String name, ObservableCollection<?> ignored)
 	{
-		var value = ctx.resolveContextBinding(name, getBindingContext());
-		return value instanceof TypedList<?> typedList ? typedList : null;
-	}
-
-	private BindingExtractor parseExtractor(String name, BindingExtractor ignored)
-	{
-		var value = ctx.resolveContextBinding(name, getBindingContext());
-		return value instanceof BindingExtractor bindingExtractor ? bindingExtractor : null;
-	}
-
-	private String parseString(String value, String ignored)
-	{
-		return value;
+		var value = getBindingContext().getProperty(name).get();
+		return value instanceof ObservableCollection<?> collection ? collection : null;
 	}
 
 	@Override
@@ -62,23 +47,19 @@ public class List extends ScrollView implements MetaElement
 		refresh();
 	}
 
-	private void startObserving(TypedList<?> list)
+	private void startObserving(ObservableCollection<?> list)
 	{
 		if(list == null || list == observedItems)
 			return;
 		observedItems = list;
-		@SuppressWarnings("unchecked")
-		var typedList = (TypedList<Object>) list;
-		typedList.addChangeListener(itemsChangeListener);
+		list.addListener(itemsChangeListener);
 	}
 
-	private void stopObserving(TypedList<?> list)
+	private void stopObserving(ObservableCollection<?> list)
 	{
 		if(list == null || list != observedItems)
 			return;
-		@SuppressWarnings("unchecked")
-		var typedList = (TypedList<Object>) list;
-		typedList.removeChangeListener(itemsChangeListener);
+		list.removeListener(itemsChangeListener);
 		observedItems = null;
 	}
 
@@ -97,22 +78,8 @@ public class List extends ScrollView implements MetaElement
 			return;
 		for(var item : list)
 		{
-			var extractorValue = extractor.get();
-			var scope = extractorValue == null
-				? new BindingScope(name -> null, bindingPrefix.get())
-				: extractorValue.extract(item);
-			if(scope == null)
-				scope = new BindingScope(name -> null, bindingPrefix.get());
-			ctx.pushBindingScope(scope);
-			try
-			{
-				var itemContext = hasContextOverrideInHierarchy() ? getBindingContext() : item;
-				addChild(UIDocumentBuilder.buildTreeWithDefaultContext(ctx, templateNode, itemContext, getDefaultBindingContext()));
-			}
-			finally
-			{
-				ctx.popBindingScope();
-			}
+			var itemContext = hasContextOverrideInHierarchy() ? getBindingContext() : item;
+			addChild(UIDocumentBuilder.buildTreeWithDefaultContext(ctx, templateNode, itemContext, getDefaultBindingContext()));
 		}
 	}
 

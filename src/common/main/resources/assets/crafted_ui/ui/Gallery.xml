@@ -38,15 +38,15 @@
             </Tab>
             <Tab title="Dynamic" gap="4" padding="2">
                 <Box>
-                    <Checkbox id="eitherToggle" size="20"/>
-                    <Either id="either" value="$bind:eitherToggle.checked">
+                    <Checkbox id="eitherToggle" size="20" checked="$bind:showPrimary"/>
+                    <Either id="either" value="$bind:showPrimary">
                         <Text color="success">Either: primary</Text>
                         <Text color="error">Either: fallback</Text>
                     </Either>
                 </Box>
                 <Box>
                     <List items="keymappings" height="100">
-                        <Text text="getName" />
+                        <Text text="$label" />
                     </List>
                 </Box>
             </Tab>

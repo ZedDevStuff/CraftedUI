@@ -15,6 +15,8 @@ import dev.zeddevstuff.crafted.rendering.CraftedRenderer;
 import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
 import dev.zeddevstuff.crafted.ui.elements.CraftedRoot;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.INotifyPropertyChanged;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.ObservableObject;
 import dev.zeddevstuff.crafted.utils.HotReloadable;
 import dev.zeddevstuff.crafted.utils.Lazy;
 import dev.zeddevstuff.crafted.utils.Typed;
@@ -35,39 +37,58 @@ public class CraftedScreen extends Screen
 	private HotReloadable<ParsedNode> hotReloadable;
 	private final ParsedNode rootElementNode;
 	private CraftedRoot rootElement;
+    protected final INotifyPropertyChanged viewModel;
 	private CraftedRenderer renderer;
 
 	public CraftedScreen(CraftedRoot rootElement)
 	{
+		this(rootElement, new ObservableObject());
+	}
+	public CraftedScreen(CraftedRoot rootElement, INotifyPropertyChanged viewModel)
+	{
 		super(TextConverter.toMinecraftText(rootElement.title.get()));
 		this.canvas = new MinecraftCanvas(Minecraft.getInstance());
 		this.context = rootElement.ctx;
+		this.viewModel = java.util.Objects.requireNonNull(viewModel);
 		this.rootElementNode = null;
 		this.rootElement = rootElement;
-		rootElement.setDefaultBindingContext(this);
+		rootElement.setDefaultBindingContext(viewModel);
 		this.renderer = new CraftedRenderer(rootElement);
 		context.inputHandler.setRootElement(rootElement);
 		rootElement.refreshLayoutTree();
 	}
 	public CraftedScreen(UIContext ctx, ParsedNode rootElementNode)
 	{
+		this(ctx, rootElementNode, new ObservableObject());
+	}
+	public CraftedScreen(UIContext ctx, ParsedNode rootElementNode, INotifyPropertyChanged viewModel)
+	{
 		super(TextConverter.toMinecraftText(Parsers.parseText(rootElementNode.attributes().getOrDefault("title", null), IText.literal("Crafted Screen"))));
 		this.canvas = new MinecraftCanvas(Minecraft.getInstance());
 		this.context = ctx;
+		this.viewModel = java.util.Objects.requireNonNull(viewModel);
 		this.rootElementNode = rootElementNode;
 	}
 	public CraftedScreen(UIContext ctx, String xml)
 	{
 		this(ctx, XmlParser.parse(xml));
 	}
+	public CraftedScreen(UIContext ctx, String xml, INotifyPropertyChanged viewModel)
+	{
+		this(ctx, XmlParser.parse(xml), viewModel);
+	}
 	public CraftedScreen(UIContext ctx, HotReloadable<ParsedNode> hotReloadable)
 	{
-		this(ctx, hotReloadable.getValue());
+		this(ctx, hotReloadable, new ObservableObject());
+	}
+	public CraftedScreen(UIContext ctx, HotReloadable<ParsedNode> hotReloadable, INotifyPropertyChanged viewModel)
+	{
+		this(ctx, hotReloadable.getValue(), viewModel);
 		this.hotReloadable = hotReloadable;
 		hotReloadable.addListener((newValue) -> {
 			try
 			{
-				var newRoot = UIDocumentBuilder.buildTreeWithDefaultContext(ctx, newValue, this);
+				var newRoot = UIDocumentBuilder.buildTreeWithDefaultContext(ctx, newValue, this.viewModel);
 				this.rootElement = newRoot.as(CraftedRoot.class);
 				this.renderer = new CraftedRenderer(rootElement);
 				context.inputHandler.setRootElement(rootElement);
@@ -84,7 +105,7 @@ public class CraftedScreen extends Screen
 	protected void init()
 	{
 		initContext(context);
-		var rootElement = (CraftedRoot) UIDocumentBuilder.buildTreeWithDefaultContext(context, rootElementNode, this);
+        var rootElement = (CraftedRoot) UIDocumentBuilder.buildTreeWithDefaultContext(context, rootElementNode, viewModel);
 		this.rootElement = rootElement;
 		this.renderer = new CraftedRenderer(rootElement);
 		context.inputHandler.setRootElement(rootElement);
@@ -171,22 +192,6 @@ public class CraftedScreen extends Screen
 				return el.as(type);
 			return null;
 		});
-	}
-
-	public <T> T $var(String name, T value)
-	{
-		context.setVar(name, value);
-		return value;
-	}
-	public <T> T $var(Class<T> type, String name, T value)
-	{
-		context.setVar(name, type, value);
-		return value;
-	}
-	public <T> T $var(String name, Typed<T> value)
-	{
-		context.setVar(name, value);
-		return value.value;
 	}
 
 	public <T> T $handler(Class<T> type, String name, T callback)

@@ -3,6 +3,7 @@ package dev.zeddevstuff.crafted.parsing;
 import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
 import dev.zeddevstuff.crafted.ui.MetaElement;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.INotifyPropertyChanged;
 
 public class UIDocumentBuilder
 {
@@ -10,7 +11,7 @@ public class UIDocumentBuilder
 	{
 		return buildElementRecursive(ctx, rootNode);
 	}
-	public static CraftedElement buildTree(UIContext ctx, ParsedNode rootNode, Object dataContext)
+	public static CraftedElement buildTree(UIContext ctx, ParsedNode rootNode, INotifyPropertyChanged dataContext)
 	{
 		ctx.pushObjectContext(dataContext);
 		try
@@ -22,7 +23,7 @@ public class UIDocumentBuilder
 			ctx.popObjectContext();
 		}
 	}
-	public static CraftedElement buildTreeWithDefaultContext(UIContext ctx, ParsedNode rootNode, Object defaultContext)
+	public static CraftedElement buildTreeWithDefaultContext(UIContext ctx, ParsedNode rootNode, INotifyPropertyChanged defaultContext)
 	{
 		ctx.pushDefaultObjectContext(defaultContext);
 		try
@@ -36,7 +37,7 @@ public class UIDocumentBuilder
 			ctx.popDefaultObjectContext();
 		}
 	}
-	public static CraftedElement buildTreeWithDefaultContext(UIContext ctx, ParsedNode rootNode, Object dataContext, Object defaultContext)
+	public static CraftedElement buildTreeWithDefaultContext(UIContext ctx, ParsedNode rootNode, INotifyPropertyChanged dataContext, INotifyPropertyChanged defaultContext)
 	{
 		ctx.pushDefaultObjectContext(defaultContext);
 		ctx.pushObjectContext(dataContext);

@@ -14,6 +14,14 @@ public class ObservableObject implements INotifyPropertyChanged
 	{
 		return propertyChanged;
 	}
+	@Override
+	public Property<?> getProperty(String propertyName)
+	{
+		var property = properties.get(propertyName);
+		if(property == null)
+			throw new IllegalArgumentException("Property with name '" + propertyName + "' does not exist.");
+		return property;
+	}
 	private final Map<String, Property<?>> properties = new HashMap<>();
 
 	protected <T> Property<T> declare(Class<T> type, String name, T initialValue)
@@ -24,6 +32,14 @@ public class ObservableObject implements INotifyPropertyChanged
 		property.addListener(((prop, oldVal, newVal) -> propertyChanged.fire(key, new PropertyChangedEventArgs(prop.name))));
 		properties.put(name, property);
 		return property;
+	}
+
+	@SuppressWarnings("unchecked")
+	protected <T> Property<T> declare(String name, T initialValue)
+	{
+		if(initialValue == null)
+			throw new IllegalArgumentException("A property type is required when the initial value is null.");
+		return declare((Class<T>) initialValue.getClass(), name, initialValue);
 	}
 
 	protected void onPropertyChanged(String propertyName)

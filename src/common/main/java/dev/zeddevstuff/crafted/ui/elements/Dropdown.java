@@ -13,7 +13,7 @@ import dev.zeddevstuff.crafted.types.Color;
 import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
 import dev.zeddevstuff.crafted.utils.ColorUtils;
-import dev.zeddevstuff.crafted.utils.TypedList;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.ObservableCollection;
 import org.appliedenergistics.yoga.YogaDimension;
 import org.appliedenergistics.yoga.YogaPositionType;
 import org.appliedenergistics.yoga.style.StyleLength;
@@ -27,7 +27,7 @@ import java.util.Map;
 @DefineElement("Dropdown")
 public class Dropdown extends CraftedElement
 {
-	public final Prop<TypedList<?>> options = registerProp(TypedList.class, "options", null, this::parseList);
+	public final Prop<ObservableCollection<?>> options = registerProp(ObservableCollection.class, "options", null, this::parseList);
 	public final Prop<IStringProvider> labelProvider = registerProp(IStringProvider.class, "labelProvider", Object::toString, this::parseFunction);
 	public final Prop<Object> selectedValue = new Prop<>(Object.class, "selectedValue", null, (a,b) -> null);
 	public final ProxyProp<Class<?>> valueType = new ProxyProp<>(Class.class, "valueType", s -> {},  () -> options.get() != null ? options.get().getElementType() : null);
@@ -50,15 +50,15 @@ public class Dropdown extends CraftedElement
 		rendererChangeHandler(renderer.get());
 	}
 
-	private TypedList<?> parseList(String s, TypedList<?> list)
+	private ObservableCollection<?> parseList(String s, ObservableCollection<?> list)
 	{
-		var value = ctx.resolveContextBinding(s, getBindingContext());
-		return value instanceof TypedList<?> typedList ? typedList : null;
+		var value = getBindingContext().getProperty(s).get();
+		return value instanceof ObservableCollection<?> collection ? collection : null;
 	}
 
 	private IStringProvider parseFunction(String s, IStringProvider function)
 	{
-		var value = ctx.resolveContextBinding(s, getBindingContext());
+		var value = getBindingContext().getProperty(s).get();
 		if(value instanceof IStringProvider stringProvider)
 			return stringProvider;
 		return Object::toString;
@@ -86,8 +86,7 @@ public class Dropdown extends CraftedElement
 		if(isOpen)
 			togglePopup();
 	}
-
-	private void optionsUpdated(Prop<TypedList<?>> prop, TypedList<?> oldValue, TypedList<?> newValue)
+	private void optionsUpdated(Prop<ObservableCollection<?>> prop, ObservableCollection<?> oldValue, ObservableCollection<?> newValue)
 	{
 		if(isOpen)
 			togglePopup();
@@ -99,8 +98,8 @@ public class Dropdown extends CraftedElement
 			var optionElement = new DropdownOption(option);
 			popup.addChild(optionElement);
 		}
-        if(!newValue.isEmpty())
-		    setSelected(newValue.getFirst());
+		if(!newValue.isEmpty())
+			setSelected(newValue.getFirst());
 	}
 
 	public void togglePopup()
@@ -120,7 +119,6 @@ public class Dropdown extends CraftedElement
 			popup.scrollX.set(0);
 		}
 	}
-
 	private void setPopupLayout()
 	{
 		var layout = getLayout();
@@ -185,13 +183,13 @@ public class Dropdown extends CraftedElement
 			canvas.drawText(label, centeredX, centeredY, element.ctx.crafted.defaultTextSettings, Color.White);
 		}
 	}
-	// TODO: Give more flair to this, looks too bland IMO
 	public static class CraftedRenderer implements IRendersType<Dropdown>
+		// TODO: Give more flair to this, looks too bland IMO
 	{
 		@Override
 		public Class<?> getElementType() { return Dropdown.class; }
 		@Override
-		public void render(ICanvas canvas, Dropdown element)
+			public void render(ICanvas canvas, Dropdown element)
 		{
 			element.setPopupLayout();
 			if(element.selectedValue.isNull())
@@ -258,8 +256,7 @@ public class Dropdown extends CraftedElement
 				setSelected(value);
 			event.consume();
 		}
-
-		@Override
+        @Override
 		public boolean receivesInputEvents() { return true; }
 		@Override
 		public boolean isFocusable() { return true; }
