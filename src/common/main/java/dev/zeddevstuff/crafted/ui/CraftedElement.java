@@ -443,7 +443,8 @@ public abstract class CraftedElement
 		var binding = new Binding(target, source);
 		bindings.put(name, binding);
 		contextBindingSources.put(name, sourceName);
-		binding.applySourceValue(source.get());
+		if(source.isReadable())
+			binding.applySourceValue(source.get());
 	}
 
 	private INotifyPropertyChanged requireBindingContext(String propertyName)
@@ -513,13 +514,19 @@ public abstract class CraftedElement
 			this.target = target;
 			this.source = source;
 			sourceListener = (property, oldValue, newValue) -> applySourceValue(newValue);
-			source.addListener(sourceListener);
-			targetListener = value -> {
-				if(!updating)
-					source.set(value);
-			};
-			if(target instanceof IObservableProp observableTarget)
-				observableTarget.addChangeListener(targetListener);
+			if(source.isReadable())
+				source.addListener(sourceListener);
+			if(source.isWritable())
+			{
+				targetListener = value -> {
+					if(!updating)
+						source.set(value);
+				};
+				if(target instanceof IObservableProp observableTarget)
+					observableTarget.addChangeListener(targetListener);
+			}
+			else
+				targetListener = null;
 		}
 
 		private void applySourceValue(Object value)
@@ -540,7 +547,7 @@ public abstract class CraftedElement
 		private void close()
 		{
 			source.removeListener(sourceListener);
-			if(target instanceof IObservableProp observableTarget)
+			if(targetListener != null && target instanceof IObservableProp observableTarget)
 				observableTarget.removeChangeListener(targetListener);
 		}
 	}

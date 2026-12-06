@@ -68,11 +68,12 @@ public class GalleryScreen extends CraftedScreen
 
 	private static final class KeyMappingViewModel extends ObservableObject
 	{
-		public final Property<String> label;
+		private KeyMapping mapping;
+		public final Property<String> label = wrap(String.class, "label", () -> Crafted.defaultInstance().localization.get(mapping.getName()));
 
 		private KeyMappingViewModel(KeyMapping keyMapping)
 		{
-			label = declare("label", Crafted.defaultInstance().localization.get(keyMapping.getName()));
+			this.mapping = keyMapping;
 		}
 	}
 

@@ -4,6 +4,8 @@ import dev.zeddevstuff.crafted.utils.Event;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class ObservableObject implements INotifyPropertyChanged, IEventHandlerSource
 {
@@ -40,9 +42,30 @@ public class ObservableObject implements INotifyPropertyChanged, IEventHandlerSo
 
 	protected <T> Property<T> declare(Class<T> type, String name, T initialValue)
 	{
+		return registerProperty(name, new Property<>(name, type, initialValue));
+	}
+
+	protected <T> Property<T> wrap(Class<T> type, String name, Supplier<T> getter, Consumer<T> setter)
+	{
+		if(getter == null && setter == null)
+			throw new IllegalArgumentException("A wrapped property requires a getter, a setter, or both.");
+		return registerProperty(name, new Property<>(name, type, getter, setter));
+	}
+
+	protected <T> Property<T> wrap(Class<T> type, String name, Supplier<T> getter)
+	{
+		return wrap(type, name, getter, null);
+	}
+
+	protected <T> Property<T> wrap(Class<T> type, String name, Consumer<T> setter)
+	{
+		return wrap(type, name, null, setter);
+	}
+
+	private <T> Property<T> registerProperty(String name, Property<T> property)
+	{
 		if(properties.containsKey(name))
 			throw new IllegalArgumentException("Property with name '" + name + "' already exists.");
-		var property = new Property<>(name, type, initialValue);
 		property.addListener(((prop, oldVal, newVal) -> propertyChanged.fire(key, new PropertyChangedEventArgs(prop.name))));
 		properties.put(name, property);
 		return property;
@@ -58,8 +81,9 @@ public class ObservableObject implements INotifyPropertyChanged, IEventHandlerSo
 
 	protected void onPropertyChanged(String propertyName)
 	{
-		if(!properties.containsKey(propertyName))
+		var property = properties.get(propertyName);
+		if(property == null)
 			throw new IllegalArgumentException("Property with name '" + propertyName + "' does not exist.");
-		propertyChanged.fire(key, new PropertyChangedEventArgs(propertyName));
+		property.notifyExternalChange();
 	}
 }
