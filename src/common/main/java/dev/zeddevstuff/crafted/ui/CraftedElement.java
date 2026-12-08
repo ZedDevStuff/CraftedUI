@@ -42,6 +42,7 @@ public abstract class CraftedElement
 	private boolean hasContextOverride;
 	private INotifyPropertyChanged defaultBindingContext;
 	public CraftedElement getParent() { return parent; }
+	public boolean isTooltipEnabled() { return tooltipEnabled.get(); }
 	public INotifyPropertyChanged getDataContext() { return dataContext; }
 	public void setDataContext(INotifyPropertyChanged dataContext)
 	{
@@ -182,6 +183,8 @@ public abstract class CraftedElement
 	public final Prop<Float> opacity = registerProp("opacity", 1.0f, Parsers::parseFloat);
 	@Description("Text shown after hovering this element")
 	public final Prop<IText> tooltip = registerProp(IText.class, "tooltip", null, Parsers::parseText);
+	@Description("Whether tooltips are allowed on this element and its descendants")
+	public final Prop<Boolean> tooltipEnabled = registerProp("tooltipEnabled", true, Parsers::parseBoolean);
 	@Description("Preferred side for this element's tooltip. \"auto\" shows below or above as needed")
 	public final Prop<TooltipPosition> tooltipPosition = registerProp(TooltipPosition.class, "tooltipPosition", TooltipPosition.AUTO, Parsers::parseTooltipPosition);
 	public final Prop<Integer> zIndex = registerProp("zIndex", 0, Parsers::parseInt);

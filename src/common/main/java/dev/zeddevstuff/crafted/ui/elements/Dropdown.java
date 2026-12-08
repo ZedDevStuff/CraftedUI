@@ -197,6 +197,8 @@ public class Dropdown extends CraftedElement
 	public boolean receivesInputEvents() { return true; }
 	@Override
 	public boolean isFocusable() { return true; }
+	@Override
+	public boolean isTooltipEnabled() { return !isOpen && super.isTooltipEnabled(); }
 
 	@Override
 	public void handleFocusLost(FocusEvent event)

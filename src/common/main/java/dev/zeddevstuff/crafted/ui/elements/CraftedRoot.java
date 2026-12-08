@@ -74,6 +74,8 @@ public class CraftedRoot extends CraftedElement
 		CraftedElement nextOwner = null;
 		for(var candidate = hovered; candidate != null; candidate = candidate.getParent())
 		{
+			if(!candidate.isTooltipEnabled())
+				break;
 			if((candidate.tooltip.get() != null || TooltipContent.findFor(candidate) != null)
 				&& !candidate.state.isDisabled())
 			{
