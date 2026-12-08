@@ -6,7 +6,7 @@ import dev.zeddevstuff.crafted.annotations.Description;
 import dev.zeddevstuff.crafted.parsing.ParsedNode;
 import dev.zeddevstuff.crafted.parsing.UIDocumentBuilder;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
-import dev.zeddevstuff.crafted.ui.MetaElement;
+import dev.zeddevstuff.crafted.ui.ITemplateConsumer;
 import dev.zeddevstuff.crafted.ui.UIContext;
 import org.appliedenergistics.yoga.YogaDisplay;
 
@@ -14,7 +14,7 @@ import java.util.Map;
 
 @DefineElement("TooltipContent")
 @Description("Custom content template for the parent element's tooltip")
-public class TooltipContent extends Box implements MetaElement
+public class TooltipContent extends Box implements ITemplateConsumer
 {
 	private ParsedNode templateNode;
 

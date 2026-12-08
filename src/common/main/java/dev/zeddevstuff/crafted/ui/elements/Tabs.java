@@ -19,7 +19,7 @@ import dev.zeddevstuff.crafted.rendering.IRendersType;
 import dev.zeddevstuff.crafted.types.Color;
 import dev.zeddevstuff.crafted.types.Rect;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
-import dev.zeddevstuff.crafted.ui.MetaElement;
+import dev.zeddevstuff.crafted.ui.ITemplateConsumer;
 import dev.zeddevstuff.crafted.ui.UIContext;
 import org.appliedenergistics.yoga.YogaEdge;
 import org.appliedenergistics.yoga.YogaFlexDirection;
@@ -34,7 +34,7 @@ import java.util.Map;
 
 @DefineElement("Tabs")
 @Description("A tabbed container element")
-public class Tabs extends CraftedElement implements MetaElement
+public class Tabs extends CraftedElement implements ITemplateConsumer
 {
 	public final Prop<Integer> currentTabIndex = registerProp(Integer.class, "currentTabIndex", 0, Parsers::parseInt);
 	public final Prop<YogaPhysicalEdge> tabBarPosition = registerProp(YogaPhysicalEdge.class, "tabBarPosition", YogaPhysicalEdge.TOP, Parsers::parseYogaPhysicalEdge);

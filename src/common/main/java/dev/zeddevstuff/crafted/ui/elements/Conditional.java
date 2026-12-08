@@ -10,14 +10,14 @@ import dev.zeddevstuff.crafted.parsing.UIDocumentBuilder;
 import dev.zeddevstuff.crafted.platform.ICanvas;
 import dev.zeddevstuff.crafted.rendering.IRendersType;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
-import dev.zeddevstuff.crafted.ui.MetaElement;
+import dev.zeddevstuff.crafted.ui.ITemplateConsumer;
 import dev.zeddevstuff.crafted.ui.UIContext;
 
 import java.util.Map;
 
 @DefineElement("Conditional")
 @Description("Displays its single child element only while the 'expanded' property is true.")
-public class Conditional extends CraftedElement implements MetaElement
+public class Conditional extends CraftedElement implements ITemplateConsumer
 {
 	public final Prop<Boolean> expanded = registerProp("expanded", false, Parsers::parseBoolean);
 

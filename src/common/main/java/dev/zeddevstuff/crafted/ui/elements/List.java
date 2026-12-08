@@ -8,14 +8,14 @@ import dev.zeddevstuff.crafted.mvvm.componentmodel.ObservableCollection;
 import dev.zeddevstuff.crafted.parsing.ParsedNode;
 import dev.zeddevstuff.crafted.parsing.UIDocumentBuilder;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
-import dev.zeddevstuff.crafted.ui.MetaElement;
+import dev.zeddevstuff.crafted.ui.ITemplateConsumer;
 import dev.zeddevstuff.crafted.ui.UIContext;
 
 import java.util.Map;
 
 @DefineElement("List")
 @Description("Displays a list of items using a template for each item.")
-public class List extends ScrollView implements MetaElement
+public class List extends ScrollView implements ITemplateConsumer
 {
 	public final Prop<ObservableCollection<?>> items = registerProp(ObservableCollection.class, "items", null, this::parseItems);
 

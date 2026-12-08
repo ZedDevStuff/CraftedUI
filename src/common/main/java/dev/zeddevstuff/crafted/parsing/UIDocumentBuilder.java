@@ -2,7 +2,7 @@ package dev.zeddevstuff.crafted.parsing;
 
 import dev.zeddevstuff.crafted.mvvm.componentmodel.INotifyPropertyChanged;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
-import dev.zeddevstuff.crafted.ui.MetaElement;
+import dev.zeddevstuff.crafted.ui.ITemplateConsumer;
 import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.elements.Template;
 
@@ -61,9 +61,9 @@ public class UIDocumentBuilder
 	private static CraftedElement buildElementRecursive(UIContext ctx, ParsedNode node)
 	{
 		var element = buildElement(ctx, node);
-		if(element instanceof MetaElement metaElement)
+		if(element instanceof ITemplateConsumer consumer)
 		{
-			metaElement.setTemplateNodes(node.children());
+			consumer.setTemplateNodes(node.children());
 			if(element instanceof Template)
 				return null;
 			return element;

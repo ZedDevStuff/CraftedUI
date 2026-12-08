@@ -10,14 +10,14 @@ import dev.zeddevstuff.crafted.parsing.UIDocumentBuilder;
 import dev.zeddevstuff.crafted.platform.ICanvas;
 import dev.zeddevstuff.crafted.rendering.IRendersType;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
-import dev.zeddevstuff.crafted.ui.MetaElement;
+import dev.zeddevstuff.crafted.ui.ITemplateConsumer;
 import dev.zeddevstuff.crafted.ui.UIContext;
 
 import java.util.Map;
 
 @DefineElement("Either")
 @Description("Displays one of the two child elements based on the 'value' property.")
-public class Either extends CraftedElement implements MetaElement
+public class Either extends CraftedElement implements ITemplateConsumer
 {
 	public final Prop<Boolean> value = registerProp("value", false, Parsers::parseBoolean);
 

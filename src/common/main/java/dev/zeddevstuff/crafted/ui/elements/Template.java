@@ -8,14 +8,14 @@ import dev.zeddevstuff.crafted.parsing.UIDocumentBuilder;
 import dev.zeddevstuff.crafted.platform.ICanvas;
 import dev.zeddevstuff.crafted.rendering.IRendersType;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
-import dev.zeddevstuff.crafted.ui.MetaElement;
+import dev.zeddevstuff.crafted.ui.ITemplateConsumer;
 import dev.zeddevstuff.crafted.ui.UIContext;
 
 import java.util.Map;
 
 @DefineElement("Template")
 @Description("Registers its single child as a reusable template and is omitted from the rendered tree.")
-public class Template extends CraftedElement implements MetaElement
+public class Template extends CraftedElement implements ITemplateConsumer
 {
 	public Template(UIContext ctx, Map<String, String> attributes)
 	{

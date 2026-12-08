@@ -15,7 +15,7 @@ import dev.zeddevstuff.crafted.parsing.UIDocumentBuilder;
 import dev.zeddevstuff.crafted.types.Color;
 import dev.zeddevstuff.crafted.types.TooltipPosition;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
-import dev.zeddevstuff.crafted.ui.MetaElement;
+import dev.zeddevstuff.crafted.ui.ITemplateConsumer;
 import dev.zeddevstuff.crafted.ui.UIContext;
 import org.appliedenergistics.yoga.YogaPositionType;
 import org.appliedenergistics.yoga.style.StyleLength;
@@ -25,7 +25,7 @@ import java.util.Map;
 
 @DefineElement("Popover")
 @Description("Displays floating content anchored to a trigger element")
-public class Popover extends Box implements MetaElement
+public class Popover extends Box implements ITemplateConsumer
 {
 	private static final int OFFSET = 4;
 
