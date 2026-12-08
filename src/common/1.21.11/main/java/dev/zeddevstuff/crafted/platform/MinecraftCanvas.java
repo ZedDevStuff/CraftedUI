@@ -65,6 +65,11 @@ public class MinecraftCanvas implements ICanvas
 	@Override
 	public void drawText(IText text, int x, int y, TextSettings settings, Color color)
 	{
+		if(text instanceof RichText richText)
+		{
+			drawText(richText, x, y, settings, color);
+			return;
+		}
 		if(settings.font() == null)
 			return;
 		if(settings.font() instanceof MinecraftFont font)

@@ -30,8 +30,10 @@ public class Parsers
 		{
 			if(value.startsWith("loc:"))
 				return IText.localized(value.substring(4));
-			else
-				return IText.literal(value);
+			var richText = parseRichText(value, null);
+			if(richText != null && !richText.equals(RichText.of(value)))
+				return richText;
+			return IText.literal(value);
 		}
 		catch (Exception e)
 		{

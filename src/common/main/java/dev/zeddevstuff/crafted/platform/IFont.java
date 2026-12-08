@@ -12,6 +12,8 @@ public interface IFont
 	Float2 measureText(String text, float fontSize, float wrapWidth);
 	default Float2 measureText(IText text, float fontSize, float wrapWidth)
 	{
+		if(text instanceof RichText richText)
+			return measureText(richText, fontSize, wrapWidth);
 		return measureText(text.get(), fontSize, wrapWidth);
 	}
 	default Float2 measureText(RichText text, float fontSize, float wrapWidth)

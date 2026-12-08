@@ -1,10 +1,12 @@
 package dev.zeddevstuff.crafted.ui.richtext;
 
+import dev.zeddevstuff.crafted.platform.IText;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public final class RichText
+public final class RichText implements IText
 {
     public record Span(String text, RichTextStyle style)
     {
@@ -51,6 +53,25 @@ public final class RichText
             result.append(span.text());
         return result.toString();
     }
+
+    @Override
+    public String get() { return plainText(); }
+
+    @Override
+    public String format(Object... args)
+    {
+        try
+        {
+            return String.format(plainText(), args);
+        }
+        catch(Exception e)
+        {
+            return plainText();
+        }
+    }
+
+    @Override
+    public String getRawText() { return plainText(); }
 
     public RichText concat(RichText other)
     {
