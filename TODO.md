@@ -11,6 +11,7 @@
     - [x] Tab navigation
     - [x] Arrow navigation
   - [x] Rendering
+  - [x] Animation engine
 - UI
   - [x] XML Parser
   - [x] Schema generator

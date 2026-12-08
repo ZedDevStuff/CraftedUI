@@ -87,7 +87,7 @@ public class GalleryScreen extends CraftedScreen
 				screen.showToast(Toast.text(IText.literal("XML schema copied to clipboard!"))
 					.anchor(Toast.Anchor.BOTTOM_RIGHT)
                     .flow(Toast.FlowDirection.BOTTOM_TO_TOP)
-                    .animation(ToastAnimation.SLIDE));
+					.animation(ToastAnimation.SLIDE_FADE_SCALE));
 			event.getTarget().ctx.crafted.logger.info("Schema copied to clipboard!");
 		}
 		private final IClickEventHandler sayHiHandler = handle(IClickEventHandler.class, "sayHi", this::onSayHi);

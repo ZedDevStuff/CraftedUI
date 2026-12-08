@@ -3,6 +3,7 @@ package dev.zeddevstuff.crafted.ui.elements;
 import dev.zeddevstuff.crafted.animation.Engine;
 import dev.zeddevstuff.crafted.animation.Interpolator;
 import dev.zeddevstuff.crafted.input.events.ClickEvent;
+import dev.zeddevstuff.crafted.platform.ICanvas;
 import dev.zeddevstuff.crafted.types.StyleLength4;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
 import dev.zeddevstuff.crafted.ui.Toast;
@@ -122,6 +123,13 @@ final class ToastManager
 		private ToastHandle handle;
 		private float remainingDuration;
 		private float slideOffset;
+		private float visualScale = 1f;
+		private float transitionStartOffset;
+		private float transitionTargetOffset;
+		private float transitionStartOpacity;
+		private float transitionTargetOpacity;
+		private float transitionStartScale;
+		private float transitionTargetScale;
 		private boolean dismissing;
 		private boolean removed;
 		private final int slideX;
@@ -199,11 +207,14 @@ final class ToastManager
 
 		void startEnterAnimation()
 		{
-			if(toast.getAnimation().enterDuration() <= 0f || toast.getAnimation().slideDistance() <= 0f)
+			var animation = toast.getAnimation();
+			setAnimationState(signedOffset(animation.slideDistance()), animation.enterOpacity(), animation.enterScale());
+			if(animation.enterDuration() <= 0f)
+			{
+				setAnimationState(0f, 1f, 1f);
 				return;
-			setSlideOffset(signedOffset(toast.getAnimation().slideDistance()));
-			animationEngine.tween(slideOffset, 0f, toast.getAnimation().enterDuration(), Interpolator.FLOAT,
-				this::setSlideOffset).easing(toast.getAnimation().easing());
+			}
+			animateTo(0f, 1f, 1f, animation.enterDuration(), null);
 		}
 
 		void update(float deltaTime)
@@ -227,14 +238,48 @@ final class ToastManager
 			if(handle != null)
 				handle.close();
 			animationEngine.cancelAll();
-			if(toast.getAnimation().exitDuration() <= 0f || toast.getAnimation().slideDistance() <= 0f)
+			var animation = toast.getAnimation();
+			if(animation.exitDuration() <= 0f)
 			{
 				removeNow();
 				return;
 			}
-			float target = signedOffset(toast.getAnimation().slideDistance());
-			animationEngine.tween(slideOffset, target, toast.getAnimation().exitDuration(), Interpolator.FLOAT,
-				this::setSlideOffset).easing(toast.getAnimation().easing()).onComplete(this::removeNow);
+			animateTo(signedOffset(animation.slideDistance()), animation.exitOpacity(), animation.exitScale(),
+				animation.exitDuration(), this::removeNow);
+		}
+
+		private void animateTo(float targetOffset, float targetOpacity, float targetScale, float duration, Runnable onComplete)
+		{
+			transitionStartOffset = slideOffset;
+			transitionTargetOffset = targetOffset;
+			transitionStartOpacity = opacity.get();
+			transitionTargetOpacity = targetOpacity;
+			transitionStartScale = visualScale;
+			transitionTargetScale = targetScale;
+			var tween = animationEngine.tween(0f, 1f, duration, Interpolator.FLOAT, this::setTransitionProgress)
+				.easing(toast.getAnimation().easing());
+			if(onComplete != null)
+				tween.onComplete(onComplete);
+		}
+
+		private void setTransitionProgress(float progress)
+		{
+			setAnimationState(
+				lerp(transitionStartOffset, transitionTargetOffset, progress),
+				lerp(transitionStartOpacity, transitionTargetOpacity, progress),
+				lerp(transitionStartScale, transitionTargetScale, progress));
+		}
+
+		private static float lerp(float from, float to, float progress)
+		{
+			return from + (to - from) * progress;
+		}
+
+		private void setAnimationState(float offset, float opacity, float scale)
+		{
+			setSlideOffset(offset);
+			this.opacity.set(opacity);
+			visualScale = scale;
 		}
 
 		private void setSlideOffset(float value)
@@ -247,6 +292,32 @@ final class ToastManager
 		private float signedOffset(float value)
 		{
 			return slideX != 0 ? value * slideX : value * slideY;
+		}
+
+		@Override
+		public void beginRenderSelf(ICanvas canvas)
+		{
+			super.beginRenderSelf(canvas);
+			var layout = getLayout();
+			float centerX = layout.x + layout.width / 2f;
+			float centerY = layout.y + layout.height / 2f;
+			canvas.beginTransform();
+			canvas.translate(centerX, centerY);
+			canvas.scale(visualScale, visualScale);
+			canvas.translate(-centerX, -centerY);
+		}
+
+		@Override
+		public void afterRenderSelf(ICanvas canvas)
+		{
+			try
+			{
+				canvas.endTransform();
+			}
+			finally
+			{
+				super.afterRenderSelf(canvas);
+			}
 		}
 
 		private void removeNow()
