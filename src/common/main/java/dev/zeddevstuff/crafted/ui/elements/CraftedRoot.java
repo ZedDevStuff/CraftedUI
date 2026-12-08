@@ -47,10 +47,21 @@ public class CraftedRoot extends CraftedElement
 
 	public void updateTooltip(float deltaTime)
 	{
-		var hovered = ctx.inputHandler.getHoveredElement();
-		var nextOwner = hovered != null && hovered.tooltip.get() != null && !hovered.state.isDisabled()
-			? hovered
-			: null;
+		var hovered = ctx.inputHandler.getTopmostElementUnderPointer();
+		if(isTooltipVisible() && hovered != null
+			&& (hovered == tooltipElement || hovered.isDescendantOf(tooltipElement)))
+			hovered = tooltipOwner;
+
+		CraftedElement nextOwner = null;
+		for(var candidate = hovered; candidate != null; candidate = candidate.getParent())
+		{
+			if((candidate.tooltip.get() != null || TooltipContent.findFor(candidate) != null)
+				&& !candidate.state.isDisabled())
+			{
+				nextOwner = candidate;
+				break;
+			}
+		}
 
 		if(nextOwner != tooltipOwner)
 		{
@@ -66,7 +77,11 @@ public class CraftedRoot extends CraftedElement
 
 		if(tooltipOwner != null && tooltipTime >= TOOLTIP_DELAY && !isTooltipVisible())
 		{
-			tooltipElement.setText(tooltipOwner.tooltip.get());
+			var content = TooltipContent.findFor(tooltipOwner);
+			if(content != null)
+				tooltipElement.setContent(content.createContent(tooltipOwner));
+			else
+				tooltipElement.setText(tooltipOwner.tooltip.get());
 			addChild(tooltipElement);
 		}
 	}
@@ -78,13 +93,40 @@ public class CraftedRoot extends CraftedElement
 
 		var ownerLayout = tooltipOwner.getLayout();
 		var tooltipLayout = tooltipElement.getLayout();
-		float x = Math.max(0, Math.min(ownerLayout.x, viewportWidth - tooltipLayout.width));
-		float y = ownerLayout.y + ownerLayout.height + 4;
-		if(y + tooltipLayout.height > viewportHeight)
-			y = ownerLayout.y - tooltipLayout.height - 4;
-		x = Math.max(0, Math.min(x, viewportWidth - tooltipLayout.width));
+		float x;
+		float y;
+		switch(tooltipOwner.tooltipPosition.get())
+		{
+			case TOP:
+				x = ownerLayout.x + (ownerLayout.width - tooltipLayout.width) / 2;
+				y = ownerLayout.y - tooltipLayout.height - 4;
+				break;
+			case RIGHT:
+				x = ownerLayout.x + ownerLayout.width + 4;
+				y = ownerLayout.y + (ownerLayout.height - tooltipLayout.height) / 2;
+				break;
+			case BOTTOM:
+				x = ownerLayout.x + (ownerLayout.width - tooltipLayout.width) / 2;
+				y = ownerLayout.y + ownerLayout.height + 4;
+				break;
+			case LEFT:
+				x = ownerLayout.x - tooltipLayout.width - 4;
+				y = ownerLayout.y + (ownerLayout.height - tooltipLayout.height) / 2;
+				break;
+			case AUTO:
+			default:
+				x = ownerLayout.x;
+				y = ownerLayout.y + ownerLayout.height + 4;
+				if(y + tooltipLayout.height > viewportHeight)
+					y = ownerLayout.y - tooltipLayout.height - 4;
+				break;
+		}
+		float maxX = Math.max(0, viewportWidth - tooltipLayout.width);
+		x = Math.max(0, Math.min(x, maxX));
+		float maxY = Math.max(0, viewportHeight - tooltipLayout.height);
+		y = Math.max(0, Math.min(y, maxY));
 		tooltipElement.left.set(StyleLength.points(x));
-		tooltipElement.top.set(StyleLength.points(Math.max(0, y)));
+		tooltipElement.top.set(StyleLength.points(y));
 	}
 
 	private boolean isTooltipVisible()

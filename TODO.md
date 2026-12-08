@@ -38,10 +38,9 @@
     - [ ] Slider
     - [ ] Progress bar
     - [x] Tabs
-    - [-] Tooltip
-      - [ ] Positioning
-      - [ ] Styling
-      - [ ] Custom content
+    - [x] Tooltip
+      - [x] Positioning
+      - [x] Custom content
     - [ ] Modal
     - [ ] Menu
     - [ ] Context menu

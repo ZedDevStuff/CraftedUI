@@ -180,6 +180,8 @@ public abstract class CraftedElement
 	public final Prop<String> style = registerProp("style", "", Parsers::parseString);
 	@Description("Text shown after hovering this element")
 	public final Prop<IText> tooltip = registerProp(IText.class, "tooltip", null, Parsers::parseText);
+	@Description("Preferred side for this element's tooltip. \"auto\" shows below or above as needed")
+	public final Prop<TooltipPosition> tooltipPosition = registerProp(TooltipPosition.class, "tooltipPosition", TooltipPosition.AUTO, Parsers::parseTooltipPosition);
 	public final Prop<Integer> zIndex = registerProp("zIndex", 0, Parsers::parseInt);
 	public final ProxyProp<Boolean> disabled = registerProp(Boolean.class, "disabled", state::isDisabled, val -> state.set(INTERNAL_KEY, InteractionState.DISABLED, val), Parsers::parseBoolean);
 
@@ -628,6 +630,14 @@ public abstract class CraftedElement
 	// Thank you Wulferis for the base method. It's been butchered a bit though. Probably won't recognize it anymore lol
 	public CraftedElement findTopmostAt(float x, float y)
 	{
+		return findTopmostAt(x, y, false);
+	}
+	public CraftedElement findTopmostVisualAt(float x, float y)
+	{
+		return findTopmostAt(x, y, true);
+	}
+	private CraftedElement findTopmostAt(float x, float y, boolean includePassiveElements)
+	{
 		if(inputOrderTreeVersion != treeVersion)
 		{
 			inputOrder = ElementOrder.collect(this);
@@ -636,7 +646,7 @@ public abstract class CraftedElement
 		for(int i = inputOrder.size() - 1; i >= 0; i--)
 		{
 			var candidate = inputOrder.get(i).element();
-			if(candidate.receivesInputEvents()
+			if((includePassiveElements || candidate.receivesInputEvents())
 				&& !candidate.state.isDisabled()
 				&& isInputPathVisible(candidate, x, y))
 				return candidate;

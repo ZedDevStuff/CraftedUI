@@ -8,6 +8,7 @@ public class All
 	{
 		CraftedRoot.register(crafted);
 		Box.register(crafted);
+		TooltipContent.register(crafted);
 		Text.register(crafted);
 		Button.register(crafted);
 		Checkbox.register(crafted);

@@ -5,6 +5,7 @@ import dev.zeddevstuff.crafted.types.Color;
 import dev.zeddevstuff.crafted.types.StyleLength2;
 import dev.zeddevstuff.crafted.types.StyleLength4;
 import dev.zeddevstuff.crafted.types.StyleSizeLength2;
+import dev.zeddevstuff.crafted.types.TooltipPosition;
 import dev.zeddevstuff.crafted.ui.richtext.RichText;
 import dev.zeddevstuff.crafted.ui.richtext.RichTextStyle;
 import org.appliedenergistics.yoga.*;
@@ -418,6 +419,19 @@ public class Parsers
 		try
 		{
 			return YogaPositionType.valueOf(value.toUpperCase(Locale.ROOT));
+		}
+		catch (IllegalArgumentException e)
+		{
+			return defaultValue;
+		}
+	}
+	public static TooltipPosition parseTooltipPosition(String value, TooltipPosition defaultValue)
+	{
+		if (value == null)
+			return defaultValue;
+		try
+		{
+			return TooltipPosition.valueOf(value.toUpperCase(Locale.ROOT));
 		}
 		catch (IllegalArgumentException e)
 		{

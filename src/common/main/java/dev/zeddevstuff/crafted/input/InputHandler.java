@@ -13,6 +13,13 @@ public class InputHandler
 	public void setRootElement(CraftedElement element) { rootElement = element; }
 	private CraftedElement hoveredElement;
 	public CraftedElement getHoveredElement() { return hoveredElement; }
+	private float pointerX;
+	private float pointerY;
+	private boolean hasPointerPosition;
+	public CraftedElement getTopmostElementUnderPointer()
+	{
+		return rootElement == null || !hasPointerPosition ? null : rootElement.findTopmostVisualAt(pointerX, pointerY);
+	}
 	private CraftedElement pressedElement;
 	public CraftedElement getPressedElement() { return pressedElement; }
 	private CraftedElement focusedElement;
@@ -171,6 +178,9 @@ public class InputHandler
 
 	public void handleMouseMoved(float x, float y)
 	{
+		pointerX = x;
+		pointerY = y;
+		hasPointerPosition = true;
 		if(rootElement == null)
 			return;
 		var target = rootElement.findTopmostAt(x, y);

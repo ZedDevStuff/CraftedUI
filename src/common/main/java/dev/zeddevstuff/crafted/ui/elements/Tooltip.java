@@ -12,6 +12,7 @@ import java.util.Map;
 public class Tooltip extends Box
 {
 	private final Text text;
+	private CraftedElement content;
 
 	public Tooltip(UIContext ctx)
 	{
@@ -26,21 +27,26 @@ public class Tooltip extends Box
 		text.textWrap.set(true);
 		text.text.set(IText.literal(""));
 		text.color.set(ctx.theme.onSurface());
-		addChild(text);
+		setContent(text);
 	}
 
-	void setText(IText value)
+	public void setText(IText value)
 	{
 		text.text.set(value);
+		setContent(text);
 	}
-	// TODO: Do something with this.
-	void setContent(CraftedElement content)
+	public void setContent(CraftedElement content)
 	{
-		if(content == text)
+		if(content == null)
+		{
+			setText(IText.literal(""));
 			return;
-		if(children.contains(content))
+		}
+		if(this.content == content)
 			return;
-		removeChild(text);
+		if(this.content != null)
+			removeChild(this.content);
+		this.content = content;
 		addChild(content);
 	}
 }

@@ -53,11 +53,11 @@
             <Tab title="Display" gap="4" flexDirection="row" flexWrap="wrap" padding="2">
                 <Text>This is some sample text</Text>
                 <Box width="50">
-                <Text text="&lt;color=red&gt;This is red text&lt;/color&gt; and [color=green]this is green text[/color]." />
+                <Text tooltip="Rich Text" text="&lt;color=red&gt;This is red text&lt;/color&gt; and [color=green]this is green text[/color]." />
                 </Box>
-                <Image size="32" src="minecraft:textures/block/grass_block_side.png" />
-                <Image size="32" src="minecraft:textures/block/diamond_block.png" />
-                <Image size="32" src="minecraft:textures/block/gold_block.png" />
+                <Image tooltip="Grass" tooltipPosition="top" size="32" src="minecraft:textures/block/grass_block_side.png" />
+                <Image tooltip="Diamond Block" tooltipPosition="left" size="32" src="minecraft:textures/block/diamond_block.png" />
+                <Image tooltip="Gold Block" size="32" src="minecraft:textures/block/gold_block.png" />
             </Tab>
             <Tab title="Colors" flex="1">
                 <ScrollView flex="1" flexDirection="row" flexWrap="wrap">
