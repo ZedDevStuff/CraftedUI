@@ -4,6 +4,7 @@ import dev.zeddevstuff.crafted.mvvm.componentmodel.INotifyPropertyChanged;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
 import dev.zeddevstuff.crafted.ui.MetaElement;
 import dev.zeddevstuff.crafted.ui.UIContext;
+import dev.zeddevstuff.crafted.ui.elements.Template;
 
 public class UIDocumentBuilder
 {
@@ -63,6 +64,8 @@ public class UIDocumentBuilder
 		if(element instanceof MetaElement metaElement)
 		{
 			metaElement.setTemplateNodes(node.children());
+			if(element instanceof Template)
+				return null;
 			return element;
 		}
 		for (var childNode : node.children())

@@ -27,6 +27,7 @@ import net.minecraft.client.gui.screens.Screen;
 import org.appliedenergistics.yoga.style.StyleSizeLength;
 
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 public class CraftedScreen extends Screen
 {
@@ -86,6 +87,7 @@ public class CraftedScreen extends Screen
 		hotReloadable.addListener((newValue) -> {
 			try
 			{
+				context.clearTemplates();
 				var newRoot = UIDocumentBuilder.buildTreeWithDefaultContext(ctx, newValue, this.viewModel);
 				this.rootElement = newRoot.as(CraftedRoot.class);
 				this.renderer = new CraftedRenderer(rootElement);
@@ -102,6 +104,7 @@ public class CraftedScreen extends Screen
 	@Override
 	protected void init()
 	{
+		context.clearTemplates();
 		initContext(context);
         var rootElement = (CraftedRoot) UIDocumentBuilder.buildTreeWithDefaultContext(context, rootElementNode, viewModel);
 		this.rootElement = rootElement;
@@ -137,6 +140,14 @@ public class CraftedScreen extends Screen
 	{
 		var element = getElementById(id);
 		return element == null ? null : element.as(type);
+	}
+	public Supplier<CraftedElement> template(String id)
+	{
+		return context.template(id, rootElement == null ? null : rootElement.getDefaultBindingContext());
+	}
+	public <T extends CraftedElement> Supplier<T> template(Class<T> type, String id)
+	{
+		return context.template(type, id, rootElement == null ? null : rootElement.getDefaultBindingContext());
 	}
 	public CraftedElement findElement(Predicate<CraftedElement> predicate)
 	{

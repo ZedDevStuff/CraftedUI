@@ -9,6 +9,8 @@ import dev.zeddevstuff.crafted.types.ColorTheme;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Context class holding useful data and methods. <br>
@@ -19,6 +21,7 @@ public class UIContext
 	public final Crafted crafted;
 	public final InputHandler inputHandler = new InputHandler();
 	private final HashMap<String, Object> handlers = new HashMap<>();
+	private final HashMap<String, Function<INotifyPropertyChanged, CraftedElement>> templates = new HashMap<>();
 	private final Deque<INotifyPropertyChanged> objectContexts = new ArrayDeque<>();
 	private final Deque<INotifyPropertyChanged> defaultObjectContexts = new ArrayDeque<>();
 	public ColorTheme theme = ColorTheme.BLUE;
@@ -66,6 +69,35 @@ public class UIContext
 		return callback == null
 			? null
 			: type.cast(callback);
+	}
+
+	public void registerTemplate(String id, Function<INotifyPropertyChanged, CraftedElement> template)
+	{
+		if(id == null || id.isBlank())
+			throw new IllegalArgumentException("Template id cannot be empty.");
+		templates.put(id, template);
+	}
+	public void clearTemplates()
+	{
+		templates.clear();
+	}
+	public Supplier<CraftedElement> template(String id)
+	{
+		return template(id, getDefaultObjectContext());
+	}
+	public Supplier<CraftedElement> template(String id, INotifyPropertyChanged defaultBindingContext)
+	{
+		var template = templates.get(id);
+		return template == null ? null : () -> template.apply(defaultBindingContext);
+	}
+	public <T extends CraftedElement> Supplier<T> template(Class<T> type, String id)
+	{
+		return template(type, id, getDefaultObjectContext());
+	}
+	public <T extends CraftedElement> Supplier<T> template(Class<T> type, String id, INotifyPropertyChanged defaultBindingContext)
+	{
+		var template = template(id, defaultBindingContext);
+		return template == null ? null : () -> type.cast(template.get());
 	}
 
 	public void pushObjectContext(INotifyPropertyChanged context)

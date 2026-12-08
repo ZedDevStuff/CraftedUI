@@ -28,6 +28,7 @@ import org.jspecify.annotations.NonNull;
 import javax.annotation.Nonnull;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 
 /**
@@ -57,7 +58,10 @@ public class CraftedPortal extends AbstractWidget
 	}
 	public CraftedPortal(Rect rect, UIContext ctx, ParsedNode rootElementNode)
 	{
-		this(rect, ctx, (context) -> (CraftedRoot) UIDocumentBuilder.buildTree(ctx, rootElementNode));
+		this(rect, ctx, (context) -> {
+			context.clearTemplates();
+			return (CraftedRoot) UIDocumentBuilder.buildTree(context, rootElementNode);
+		});
 	}
 	public CraftedPortal(Rect rect, UIContext ctx, String xml)
 	{
@@ -72,6 +76,14 @@ public class CraftedPortal extends AbstractWidget
 	{
 		var element = getElementById(id);
 		return element == null ? null : element.as(type);
+	}
+	public Supplier<CraftedElement> template(String id)
+	{
+		return context.template(id, rootElement.getDefaultBindingContext());
+	}
+	public <T extends CraftedElement> Supplier<T> template(Class<T> type, String id)
+	{
+		return context.template(type, id, rootElement.getDefaultBindingContext());
 	}
 
 	public ToastHandle showToast(Toast toast)

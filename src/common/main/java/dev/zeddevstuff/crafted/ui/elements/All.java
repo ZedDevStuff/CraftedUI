@@ -20,6 +20,7 @@ public class All
 		List.register(crafted);
 		Conditional.register(crafted);
 		Either.register(crafted);
+		Template.register(crafted);
 		Tabs.register(crafted);
 	}
 }
