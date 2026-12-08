@@ -18,8 +18,8 @@ import dev.zeddevstuff.crafted.types.Color;
 import dev.zeddevstuff.crafted.types.Float2;
 import dev.zeddevstuff.crafted.types.Rect;
 import dev.zeddevstuff.crafted.types.TextSettings;
-import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
+import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.utils.TextEditor;
 
 import java.util.Map;

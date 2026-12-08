@@ -3,7 +3,6 @@ package dev.zeddevstuff.crafted.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.zeddevstuff.crafted.CraftedPortal;
 import dev.zeddevstuff.crafted.ScreenUtils;
-import dev.zeddevstuff.crafted.input.KeyModifiers;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;

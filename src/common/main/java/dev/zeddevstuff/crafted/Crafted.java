@@ -3,9 +3,9 @@ package dev.zeddevstuff.crafted;
 import dev.zeddevstuff.crafted.platform.*;
 import dev.zeddevstuff.crafted.rendering.RendererRegistry;
 import dev.zeddevstuff.crafted.types.TextSettings;
-import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
 import dev.zeddevstuff.crafted.ui.ElementRegistry;
+import dev.zeddevstuff.crafted.ui.UIContext;
 
 import java.util.Map;
 

@@ -6,10 +6,10 @@ import dev.zeddevstuff.crafted.annotations.DefineElement;
 import dev.zeddevstuff.crafted.annotations.Description;
 import dev.zeddevstuff.crafted.parsing.Parsers;
 import dev.zeddevstuff.crafted.platform.IText;
-import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
 import dev.zeddevstuff.crafted.ui.Toast;
 import dev.zeddevstuff.crafted.ui.ToastHandle;
+import dev.zeddevstuff.crafted.ui.UIContext;
 import org.appliedenergistics.yoga.style.StyleLength;
 
 import java.util.Map;

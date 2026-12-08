@@ -1,19 +1,15 @@
 package dev.zeddevstuff.crafted.parsing;
 
 import dev.zeddevstuff.crafted.platform.IText;
-import dev.zeddevstuff.crafted.types.Color;
-import dev.zeddevstuff.crafted.types.StyleLength2;
-import dev.zeddevstuff.crafted.types.StyleLength4;
-import dev.zeddevstuff.crafted.types.StyleSizeLength2;
-import dev.zeddevstuff.crafted.types.TooltipPosition;
+import dev.zeddevstuff.crafted.types.*;
 import dev.zeddevstuff.crafted.ui.richtext.RichText;
 import dev.zeddevstuff.crafted.ui.richtext.RichTextStyle;
 import org.appliedenergistics.yoga.*;
 import org.appliedenergistics.yoga.style.StyleLength;
 import org.appliedenergistics.yoga.style.StyleSizeLength;
 
-import java.util.Locale;
 import java.util.ArrayDeque;
+import java.util.Locale;
 
 public class Parsers
 {

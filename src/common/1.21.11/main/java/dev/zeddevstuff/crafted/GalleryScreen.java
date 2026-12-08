@@ -8,15 +8,16 @@ import dev.zeddevstuff.crafted.input.events.ClickEvent;
 import dev.zeddevstuff.crafted.input.events.IClickEventHandler;
 import dev.zeddevstuff.crafted.input.events.ISubmitEventHandler;
 import dev.zeddevstuff.crafted.input.events.SubmitEvent;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.ObservableCollection;
 import dev.zeddevstuff.crafted.mvvm.componentmodel.ObservableObject;
 import dev.zeddevstuff.crafted.mvvm.componentmodel.Property;
-import dev.zeddevstuff.crafted.mvvm.componentmodel.ObservableCollection;
 import dev.zeddevstuff.crafted.parsing.XmlParser;
 import dev.zeddevstuff.crafted.platform.IText;
 import dev.zeddevstuff.crafted.ui.Toast;
-import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.ToastAnimation;
-import dev.zeddevstuff.crafted.ui.elements.*;
+import dev.zeddevstuff.crafted.ui.UIContext;
+import dev.zeddevstuff.crafted.ui.elements.Dropdown;
+import dev.zeddevstuff.crafted.ui.elements.Input;
 import dev.zeddevstuff.crafted.utils.HotReloadable;
 import dev.zeddevstuff.crafted.utils.SchemaGenerator;
 import net.minecraft.client.KeyMapping;
@@ -100,6 +101,14 @@ public class GalleryScreen extends CraftedScreen
 		private void onPrintSubmit(SubmitEvent event)
 		{
 			event.getTarget().ctx.crafted.logger.info("Submitted value: '" + event.getTargetAs(Input.class).value.get() + "'");
+		}
+		private final ISubmitEventHandler printDropdownSubmitHandler = handle(ISubmitEventHandler.class, "printDropdownSubmit", this::onPrintDropdownSubmit);
+		private void onPrintDropdownSubmit(SubmitEvent event)
+		{
+			var dropdown = event.getTargetAs(Dropdown.class);
+			var value = dropdown.selectedValue.get();
+			var label = value == null ? "null" : dropdown.labelProvider.get().getString(value);
+			event.getTarget().ctx.crafted.logger.info("Submitted dropdown value: '" + label + "'");
 		}
 
 		private static ObservableCollection<KeyMappingViewModel> createKeymappings()

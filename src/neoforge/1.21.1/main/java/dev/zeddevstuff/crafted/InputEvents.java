@@ -1,6 +1,5 @@
 package dev.zeddevstuff.crafted;
 
-import net.minecraft.client.KeyboardHandler;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ScreenEvent;

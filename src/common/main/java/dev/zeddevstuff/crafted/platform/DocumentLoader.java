@@ -1,7 +1,7 @@
 package dev.zeddevstuff.crafted.platform;
 
-import dev.zeddevstuff.crafted.parsing.XmlParser;
 import dev.zeddevstuff.crafted.parsing.ParsedNode;
+import dev.zeddevstuff.crafted.parsing.XmlParser;
 import dev.zeddevstuff.crafted.utils.Lazy;
 
 import javax.annotation.Nonnull;

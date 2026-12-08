@@ -2,8 +2,8 @@ package dev.zeddevstuff.crafted.ui.elements;
 
 import dev.zeddevstuff.crafted.platform.IText;
 import dev.zeddevstuff.crafted.types.StyleLength4;
-import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
+import dev.zeddevstuff.crafted.ui.UIContext;
 import org.appliedenergistics.yoga.YogaPositionType;
 import org.appliedenergistics.yoga.style.StyleLength;
 

@@ -1,7 +1,7 @@
 package dev.zeddevstuff.crafted.input.events;
 
-import dev.zeddevstuff.crafted.ui.CraftedElement;
 import dev.zeddevstuff.crafted.mvvm.componentmodel.INotifyPropertyChanged;
+import dev.zeddevstuff.crafted.ui.CraftedElement;
 
 public abstract class UIEvent
 {

@@ -2,12 +2,13 @@ package dev.zeddevstuff.crafted.ui;
 
 import dev.zeddevstuff.crafted.Crafted;
 import dev.zeddevstuff.crafted.input.InputHandler;
-import dev.zeddevstuff.crafted.types.ColorTheme;
 import dev.zeddevstuff.crafted.mvvm.componentmodel.IEventHandlerSource;
 import dev.zeddevstuff.crafted.mvvm.componentmodel.INotifyPropertyChanged;
-import java.util.HashMap;
+import dev.zeddevstuff.crafted.types.ColorTheme;
+
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.HashMap;
 
 /**
  * Context class holding useful data and methods. <br>

@@ -3,17 +3,17 @@ package dev.zeddevstuff.crafted.ui.elements;
 import dev.zeddevstuff.crafted.Prop;
 import dev.zeddevstuff.crafted.ProxyProp;
 import dev.zeddevstuff.crafted.annotations.DefineElement;
+import dev.zeddevstuff.crafted.input.ImportantKeys;
 import dev.zeddevstuff.crafted.input.MouseButton;
-import dev.zeddevstuff.crafted.input.events.ClickEvent;
-import dev.zeddevstuff.crafted.input.events.FocusEvent;
+import dev.zeddevstuff.crafted.input.events.*;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.ObservableCollection;
 import dev.zeddevstuff.crafted.platform.ICanvas;
 import dev.zeddevstuff.crafted.rendering.IRenders;
 import dev.zeddevstuff.crafted.rendering.IRendersType;
 import dev.zeddevstuff.crafted.types.Color;
-import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
+import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.utils.ColorUtils;
-import dev.zeddevstuff.crafted.mvvm.componentmodel.ObservableCollection;
 import org.appliedenergistics.yoga.YogaDimension;
 import org.appliedenergistics.yoga.YogaPositionType;
 import org.appliedenergistics.yoga.style.StyleLength;
@@ -22,13 +22,16 @@ import org.appliedenergistics.yoga.style.YogaStyle;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
-// This whole thing is a mess but it works so i'm gonna ignore everything about it until it blows up in my face sometime in the future :)
 @DefineElement("Dropdown")
 public class Dropdown extends CraftedElement
 {
+	private static final int OPTION_HEIGHT = 20;
+
 	public final Prop<ObservableCollection<?>> options = registerProp(ObservableCollection.class, "options", null, this::parseList);
 	public final Prop<IStringProvider> labelProvider = registerProp(IStringProvider.class, "labelProvider", Object::toString, this::parseFunction);
+	public final Prop<ISubmitEventHandler> onSubmit = registerProp(ISubmitEventHandler.class, "onSubmit", null, this::parseSubmitEventHandler);
 	public final Prop<Object> selectedValue = new Prop<>(Object.class, "selectedValue", null, (a,b) -> null);
 	public final ProxyProp<Class<?>> valueType = new ProxyProp<>(Class.class, "valueType", s -> {},  () -> options.get() != null ? options.get().getElementType() : null);
 	private IRendersType<Object> customOptionRenderer = null;
@@ -36,6 +39,8 @@ public class Dropdown extends CraftedElement
 	private final ScrollView popup;
 
 	private boolean isOpen = false;
+	private boolean hasKeyboardPreview = false;
+	private Object keyboardPreviewValue;
 
 	public Dropdown(UIContext ctx, Map<String, String> attributes)
 	{
@@ -63,6 +68,10 @@ public class Dropdown extends CraftedElement
 			return stringProvider;
 		return Object::toString;
 	}
+	private ISubmitEventHandler parseSubmitEventHandler(String s, ISubmitEventHandler defaultValue)
+	{
+		return ctx.getHandler(ISubmitEventHandler.class, s);
+	}
 
 	private void rendererChangeHandler(IRenders newValue)
 	{
@@ -81,43 +90,99 @@ public class Dropdown extends CraftedElement
 	public void setSelected(Object value)
 	{
 		var optionsList = options.get();
-		if(optionsList != null && optionsList.contains(value))
-			selectedValue.set(value);
+		if(optionsList == null || !optionsList.contains(value))
+			return;
+		selectedValue.set(value);
 		if(isOpen)
-			togglePopup();
+		{
+			closePopup();
+			ctx.inputHandler.setFocus(this, null);
+		}
 	}
 	private void optionsUpdated(Prop<ObservableCollection<?>> prop, ObservableCollection<?> oldValue, ObservableCollection<?> newValue)
 	{
 		if(isOpen)
-			togglePopup();
+			closePopup();
 		popup.removeChildren(popup.getChildren().toArray(new CraftedElement[0]));
-		if(newValue == null)
+		if(newValue == null || newValue.isEmpty())
+		{
+			selectedValue.set(null);
+			popup.scrollY.set(0);
 			return;
+		}
 		for(var option : newValue)
 		{
 			var optionElement = new DropdownOption(option);
 			popup.addChild(optionElement);
 		}
-		if(!newValue.isEmpty())
-			setSelected(newValue.getFirst());
+		if(!newValue.contains(selectedValue.get()))
+			selectedValue.set(newValue.getFirst());
+		scrollToSelectedOption();
 	}
 
 	public void togglePopup()
 	{
-		isOpen = !isOpen;
 		if(isOpen)
-		{
-			setPopupLayout();
-			popup.scrollY.set(0);
-			popup.scrollX.set(0);
-			addChild(popup);
-		}
+			closePopup();
 		else
 		{
-			removeChild(popup);
-			popup.scrollY.set(0);
+			isOpen = true;
+			hasKeyboardPreview = false;
+			keyboardPreviewValue = null;
+			setPopupLayout();
 			popup.scrollX.set(0);
+			addChild(popup);
+			scrollToSelectedOption();
 		}
+	}
+	private void closePopup()
+	{
+		if(!isOpen)
+			return;
+		isOpen = false;
+		hasKeyboardPreview = false;
+		keyboardPreviewValue = null;
+		removeChild(popup);
+	}
+	private void scrollToSelectedOption()
+	{
+		var optionsList = options.get();
+		if(optionsList == null)
+			return;
+		Object targetValue = hasKeyboardPreview ? keyboardPreviewValue : selectedValue.get();
+		int selectedIndex = optionsList.indexOf(targetValue);
+		popup.scrollY.set(Math.max(0, selectedIndex) * OPTION_HEIGHT);
+	}
+	private void moveSelection(int offset)
+	{
+		var optionsList = options.get();
+		if(optionsList == null || optionsList.isEmpty())
+			return;
+		Object currentValue = hasKeyboardPreview ? keyboardPreviewValue : selectedValue.get();
+		int selectedIndex = optionsList.indexOf(currentValue);
+		if(selectedIndex < 0)
+			selectedIndex = offset > 0 ? 0 : optionsList.size() - 1;
+		else
+			selectedIndex = Math.clamp(selectedIndex + offset, 0, optionsList.size() - 1);
+		keyboardPreviewValue = optionsList.get(selectedIndex);
+		hasKeyboardPreview = true;
+		scrollToSelectedOption();
+	}
+	private void commitKeyboardSelection()
+	{
+		if(hasKeyboardPreview)
+			selectedValue.set(keyboardPreviewValue);
+	}
+	private void closePopupIfFocusLeaves(FocusEvent event)
+	{
+		if(isOpen && event.newFocus != this && !isAncestorOf(event.newFocus))
+			closePopup();
+	}
+	private void submit(UIEvent source)
+	{
+		var handler = onSubmit.get();
+		if(handler != null)
+			handler.onEvent(new SubmitEvent(this, source));
 	}
 	private void setPopupLayout()
 	{
@@ -136,14 +201,42 @@ public class Dropdown extends CraftedElement
 	@Override
 	public void handleFocusLost(FocusEvent event)
 	{
-		if(isOpen && (event.newFocus == null || !isAncestorOf(event.newFocus)))
-			togglePopup();
+		closePopupIfFocusLeaves(event);
+	}
+
+	@Override
+	public void onKeyPress(KeyEvent event)
+	{
+		if(event.keyCode == ImportantKeys.UP || event.keyCode == ImportantKeys.DOWN)
+		{
+			if(options.get() == null || options.get().isEmpty())
+				return;
+			if(!isOpen)
+				togglePopup();
+			moveSelection(event.keyCode == ImportantKeys.DOWN ? 1 : -1);
+			event.consume();
+			return;
+		}
+		if(isOpen && event.keyCode == ImportantKeys.ESCAPE)
+		{
+			closePopup();
+			ctx.inputHandler.setFocus(this, event);
+			event.consume();
+		}
+		else if(isOpen && (event.keyCode == ImportantKeys.ENTER || event.keyCode == ImportantKeys.SPACE))
+		{
+			commitKeyboardSelection();
+			submit(event);
+			closePopup();
+			ctx.inputHandler.setFocus(this, event);
+			event.consume();
+		}
 	}
 
 	@Override
 	public void onClick(ClickEvent event)
 	{
-		if(event.button == MouseButton.LEFT)
+		if(event.source == ClickEvent.Source.KEYBOARD || event.button == MouseButton.LEFT)
 			togglePopup();
 		event.consume();
 	}
@@ -231,7 +324,10 @@ public class Dropdown extends CraftedElement
 
 		public boolean isSelected()
 		{
-			return value.equals(Dropdown.this.selectedValue.get());
+			Object highlightedValue = Dropdown.this.hasKeyboardPreview
+				? Dropdown.this.keyboardPreviewValue
+				: Dropdown.this.selectedValue.get();
+			return Objects.equals(value, highlightedValue);
 		}
 
 		@Override
@@ -253,8 +349,16 @@ public class Dropdown extends CraftedElement
 		public void onClick(ClickEvent event)
 		{
 			if(event.button == null || event.button == MouseButton.LEFT)
+			{
 				setSelected(value);
+				submit(event);
+			}
 			event.consume();
+		}
+		@Override
+		public void onFocusLost(FocusEvent event)
+		{
+			closePopupIfFocusLeaves(event);
 		}
         @Override
 		public boolean receivesInputEvents() { return true; }

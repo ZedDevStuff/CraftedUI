@@ -33,8 +33,8 @@
                 <Checkbox renderer="crafted" size="20,20" indeterminate="true" style="warning" />
                 <Checkbox renderer="crafted" size="20,20" indeterminate="true" style="success" />
                 <Checkbox renderer="crafted" size="20,20" indeterminate="true" style="info" />
-                <Dropdown options="keymappings" labelProvider="keymappingName" size="100,20" />
-                <Dropdown renderer="crafted" options="testOptions" size="100,20" />
+                <Dropdown onSubmit="printDropdownSubmit" options="keymappings" labelProvider="keymappingName" size="100,20" />
+                <Dropdown onSubmit="printDropdownSubmit" renderer="crafted" options="keymappings" labelProvider="keymappingName" size="100,20" />
             </Tab>
             <Tab title="Dynamic" gap="4" padding="2">
                 <Box>

@@ -15,8 +15,8 @@
 - UI
   - [x] XML Parser
   - [x] Schema generator
-  - [-] File Loader
-    - [ ] Load from file
+  - [x] File Loader
+    - [x] Load from file
     - [x] Load from jar resources
   - [x] Portal widget for rendering Crafted elements in non-Crafted screens
   - [ ] Hot Reloading
@@ -37,7 +37,7 @@
     - [x] Conditional
     - [x] Either (Conditional with 2 branches)
     - [ ] Slider
-    - [ ] Progress bar
+    - [x] Progress bar (i'm not doing this lol. I'll just use a box bound to a value)
     - [x] Tabs
     - [x] Tooltip
       - [x] Positioning

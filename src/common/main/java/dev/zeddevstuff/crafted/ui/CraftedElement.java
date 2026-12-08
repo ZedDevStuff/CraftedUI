@@ -1,14 +1,14 @@
 package dev.zeddevstuff.crafted.ui;
 
-import dev.zeddevstuff.crafted.IProp;
 import dev.zeddevstuff.crafted.IObservableProp;
+import dev.zeddevstuff.crafted.IProp;
 import dev.zeddevstuff.crafted.Prop;
 import dev.zeddevstuff.crafted.ProxyProp;
 import dev.zeddevstuff.crafted.annotations.Description;
 import dev.zeddevstuff.crafted.input.InteractionState;
 import dev.zeddevstuff.crafted.input.events.*;
-import dev.zeddevstuff.crafted.mvvm.componentmodel.Property;
 import dev.zeddevstuff.crafted.mvvm.componentmodel.INotifyPropertyChanged;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.Property;
 import dev.zeddevstuff.crafted.parsing.Parsers;
 import dev.zeddevstuff.crafted.platform.ICanvas;
 import dev.zeddevstuff.crafted.platform.IText;

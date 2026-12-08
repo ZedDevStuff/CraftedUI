@@ -7,8 +7,8 @@ import dev.zeddevstuff.crafted.annotations.Description;
 import dev.zeddevstuff.crafted.platform.ICanvas;
 import dev.zeddevstuff.crafted.rendering.IRendersType;
 import dev.zeddevstuff.crafted.types.Color;
-import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
+import dev.zeddevstuff.crafted.ui.UIContext;
 import org.appliedenergistics.yoga.YogaOverflow;
 
 import java.util.Map;

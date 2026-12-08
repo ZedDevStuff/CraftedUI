@@ -2,7 +2,6 @@ package dev.zeddevstuff.crafted.ui;
 
 import dev.zeddevstuff.crafted.mvvm.componentmodel.INotifyPropertyChanged;
 import dev.zeddevstuff.crafted.platform.IText;
-import dev.zeddevstuff.crafted.ui.CraftedElement;
 
 import java.util.Objects;
 import java.util.function.BiFunction;

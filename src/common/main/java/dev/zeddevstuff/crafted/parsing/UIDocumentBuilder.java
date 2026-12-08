@@ -1,9 +1,9 @@
 package dev.zeddevstuff.crafted.parsing;
 
-import dev.zeddevstuff.crafted.ui.UIContext;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.INotifyPropertyChanged;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
 import dev.zeddevstuff.crafted.ui.MetaElement;
-import dev.zeddevstuff.crafted.mvvm.componentmodel.INotifyPropertyChanged;
+import dev.zeddevstuff.crafted.ui.UIContext;
 
 public class UIDocumentBuilder
 {

@@ -5,11 +5,7 @@ import dev.zeddevstuff.crafted.types.Float2;
 import dev.zeddevstuff.crafted.ui.richtext.RichText;
 import dev.zeddevstuff.crafted.ui.richtext.RichTextStyle;
 import net.minecraft.client.gui.Font;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
-import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
+import net.minecraft.network.chat.*;
 import net.minecraft.resources.Identifier;
 
 public class MinecraftFont implements IFont
