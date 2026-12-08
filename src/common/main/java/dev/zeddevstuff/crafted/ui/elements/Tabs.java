@@ -323,9 +323,7 @@ public class Tabs extends CraftedElement implements MetaElement
 				canvas.translate(rect.x + rect.width / 2f, rect.y + rect.height / 2f);
 				canvas.rotate(isLeft ? -90 : 90);
 				canvas.translate(-rect.height / 2f, -rect.width / 2f);
-				canvas.enableBlend();
 				canvas.drawTexture(texture, Rect.posAndSize(0, 0, rect.height, rect.width));
-				canvas.disableBlend();
 				canvas.endTransform();
 				drawVerticalCenteredText(canvas, element, tab, rect, isLeft, selected);
 			}
@@ -346,7 +344,6 @@ public class Tabs extends CraftedElement implements MetaElement
 					canvas.translate(rect.x, rect.y);
 					canvas.rotate(180);
 					canvas.translate(-rect.width, -rect.height);
-					canvas.enableBlend();
 					if(selected)
 					{
 						if(hovered || element.state.isFocused())
@@ -361,12 +358,10 @@ public class Tabs extends CraftedElement implements MetaElement
 						else
 							canvas.drawTexture(this.tabDisabled, Rect.posAndSize(0, 0, rect.width, rect.height));
 					}
-					canvas.disableBlend();
 					canvas.endTransform();
 				}
 				else
 				{
-					canvas.enableBlend();
 					if(selected)
 					{
 						if(hovered || element.state.isFocused())
@@ -381,7 +376,6 @@ public class Tabs extends CraftedElement implements MetaElement
 						else
 							canvas.drawTexture(this.tabDisabled, Rect.posAndSize(rect.x, rect.y, rect.width, rect.height));
 					}
-					canvas.disableBlend();
 				}
 				drawCenteredText(canvas, element, tab, rect.x, rect.y, rect.width, rect.height, selected);
 			}
@@ -446,9 +440,7 @@ public class Tabs extends CraftedElement implements MetaElement
 					? (hovered || element.state.isFocused() ? element.ctx.theme.primary() : Color.Gray)
 					: (hovered ? Color.LightGray : Color.Gray);
 
-				canvas.enableBlend();
 				canvas.drawRect(rect.x, rect.y, rect.width, rect.height, color);
-				canvas.disableBlend();
 
 				drawVerticalCenteredText(canvas, element, tab, rect, isLeft, selected);
 			}
@@ -463,7 +455,6 @@ public class Tabs extends CraftedElement implements MetaElement
 					continue;
 				boolean selected = rect.index == element.currentTabIndex.get();
 				boolean hovered = tab == element.hoveredTab;
-				canvas.enableBlend();
 				if(selected)
 				{
 					if(hovered || element.state.isFocused())
@@ -478,7 +469,6 @@ public class Tabs extends CraftedElement implements MetaElement
 					else
 						canvas.drawRect(rect.x, rect.y, rect.width, rect.height, Color.Gray);
 				}
-				canvas.disableBlend();
 				drawCenteredText(canvas, element, tab, rect.x, rect.y, rect.width, rect.height, selected);
 			}
 		}

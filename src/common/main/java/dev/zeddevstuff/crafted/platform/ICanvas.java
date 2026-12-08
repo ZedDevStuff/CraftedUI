@@ -6,12 +6,15 @@ import dev.zeddevstuff.crafted.types.TextSettings;
 import dev.zeddevstuff.crafted.ui.richtext.RichText;
 
 /**
- * Abstract rendering interface. This typically is implemented as a GuiGraphics (or whatever the Minecraft version calls it) wrapper
+ * Abstract rendering interface. This typically is implemented as a GuiGraphics (or whatever the Minecraft version calls it) wrapper <br>
+ * Note: Call enableBlend() before any draw method. Blit disables it after each call
  */
 public interface ICanvas
 {
-	void drawRect(int x, int y, int width, int height, Color color);
+	void beginOpacity(float opacity);
+	void endOpacity();
 
+	void drawRect(int x, int y, int width, int height, Color color);
 	void drawText(String text, int x, int y, TextSettings settings, Color color);
 	void drawText(IText text, int x, int y, TextSettings settings, Color color);
 	void drawText(RichText text, int x, int y, TextSettings settings, Color color);

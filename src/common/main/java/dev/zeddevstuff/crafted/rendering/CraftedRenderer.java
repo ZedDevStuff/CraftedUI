@@ -57,9 +57,18 @@ public class CraftedRenderer
 
 		private void execute(ICanvas canvas, List<CraftedElement> activeScopes)
 		{
+			if(phase == Phase.RENDER && element.getEffectiveOpacity() <= 0.0f)
+				return;
 			if(phase == Phase.AFTER_RENDER)
 			{
-				element.afterRenderSelf(canvas);
+				try
+				{
+					element.afterRenderSelf(canvas);
+				}
+				finally
+				{
+					canvas.endOpacity();
+				}
 				return;
 			}
 
@@ -75,6 +84,7 @@ public class CraftedRenderer
             while(activeScopes.size() < path.size())
             {
                 var scope = path.get(activeScopes.size());
+				canvas.beginOpacity(scope.opacity.get());
                 scope.beginRenderSelf(canvas);
                 activeScopes.add(scope);
             }

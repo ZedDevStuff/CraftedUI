@@ -98,7 +98,7 @@ public class CraftedPortal extends AbstractWidget
 	}
 
 	@Override
-	protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+	protected void renderWidget(@Nonnull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
 	{
 		canvas.setGraphics(guiGraphics);
 		float deltaTime = canvas.deltaTime();

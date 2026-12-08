@@ -61,7 +61,7 @@
                 </Box>
                 <Image tooltip="Grass" tooltipPosition="top" size="32" src="minecraft:textures/block/grass_block_side.png" />
                 <Image tooltip="Diamond Block" tooltipPosition="left" size="32" src="minecraft:textures/block/diamond_block.png" />
-                <Image tooltip="Gold Block" size="32" src="minecraft:textures/block/gold_block.png" />
+                <Image tooltip="Gold Block" size="32" opacity="0.5" src="minecraft:textures/block/gold_block.png" />
             </Tab>
             <Tab title="Colors" flex="1">
                 <ScrollView flex="1" flexDirection="row" flexWrap="wrap">

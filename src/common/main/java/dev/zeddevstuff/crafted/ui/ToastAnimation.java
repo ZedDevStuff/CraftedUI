@@ -9,7 +9,6 @@ public record ToastAnimation(float enterDuration, float exitDuration, float slid
 {
 	public static final ToastAnimation NONE = new ToastAnimation(0f, 0f, 0f, Easings::linear);
 	public static final ToastAnimation SLIDE = new ToastAnimation(0.18f, 0.15f, 14f, Easings::easeOutCubic);
-	//public static final ToastAnimation SLIDE = new ToastAnimation(0.18f * 10, 0.15f * 10, 14f, Easings::easeOutCubic);
 	public static final ToastAnimation QUICK_SLIDE = new ToastAnimation(0.1f, 0.1f, 8f, Easings::easeOutCubic);
 
 	public ToastAnimation

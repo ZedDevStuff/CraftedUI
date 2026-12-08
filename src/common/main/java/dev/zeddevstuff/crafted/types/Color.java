@@ -29,6 +29,12 @@ public record Color(int r, int g, int b, int a)
 		return new Color(r, g, b, alpha);
 	}
 
+	public Color withOpacity(float opacity)
+	{
+		float multiplier = Float.isNaN(opacity) ? 0.0f : Math.clamp(opacity, 0.0f, 1.0f);
+		return withAlpha(Math.round(a * multiplier));
+	}
+
 	public int toArgbInt()
 	{
 		return (a << 24) | (r << 16) | (g << 8) | b;

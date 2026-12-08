@@ -12,15 +12,20 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
 import java.text.BreakIterator;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.Locale;
 
 public class MinecraftCanvas implements ICanvas
 {
 	private final Minecraft minecraft;
 	private GuiGraphics graphics;
+	private final Deque<Float> opacityStack = new ArrayDeque<>();
+	private float opacity = 1.0f;
 	public void setGraphics(GuiGraphics graphics)
 	{
 		this.graphics = graphics;
+		updateTint();
 	}
 
 	public MinecraftCanvas(Minecraft minecraft)
@@ -29,14 +34,44 @@ public class MinecraftCanvas implements ICanvas
 	}
 
 	@Override
+	public void beginOpacity(float opacity)
+	{
+		opacityStack.push(this.opacity);
+		this.opacity *= normalizeOpacity(opacity);
+		updateTint();
+	}
+
+	@Override
+	public void endOpacity()
+	{
+		if(opacityStack.isEmpty())
+			throw new IllegalStateException("No opacity scope to end");
+		opacity = opacityStack.pop();
+		updateTint();
+	}
+
+	private static float normalizeOpacity(float opacity)
+	{
+		return Float.isNaN(opacity) ? 0.0f : Math.clamp(opacity, 0.0f, 1.0f);
+	}
+
+	private void updateTint()
+	{
+		if(graphics != null)
+			graphics.setColor(1.0f, 1.0f, 1.0f, opacity);
+	}
+
+	@Override
 	public void drawRect(int x, int y, int width, int height, Color color)
 	{
-		graphics.fill(x, y, x + width, y + height, color.toArgbInt());
+		enableBlend();
+		graphics.fill(x, y, x + width, y + height, color.withOpacity(opacity).toArgbInt());
 	}
 
 	@Override
 	public void drawText(String text, int x, int y, TextSettings settings, Color color)
 	{
+		enableBlend();
 		if(settings.font() == null)
 			return;
 		if(settings.font() instanceof MinecraftFont font)
@@ -46,16 +81,16 @@ public class MinecraftCanvas implements ICanvas
 				if(settings.shadow())
 					graphics.drawWordWrap(font.font, Component.literal(text),
 						x + settings.shadowDirection().x, y + settings.shadowDirection().y,
-						(int) settings.wrapWidth(), settings.shadowColor().toArgbInt());
-				graphics.drawWordWrap(font.font, Component.literal(text), x, y, (int) settings.wrapWidth(), color.toArgbInt());
+						(int) settings.wrapWidth(), settings.shadowColor().withOpacity(opacity).toArgbInt());
+				graphics.drawWordWrap(font.font, Component.literal(text), x, y, (int) settings.wrapWidth(), color.withOpacity(opacity).toArgbInt());
 			}
 			else
 			{
 				if(settings.shadow())
 					graphics.drawString(font.font, Component.literal(text),
 						x + settings.shadowDirection().x, y + settings.shadowDirection().y,
-						settings.shadowColor().toArgbInt(), false);
-				graphics.drawString(font.font, text, x, y, color.toArgbInt(), false);
+						settings.shadowColor().withOpacity(opacity).toArgbInt(), false);
+				graphics.drawString(font.font, text, x, y, color.withOpacity(opacity).toArgbInt(), false);
 			}
 		}
 		else
@@ -65,6 +100,7 @@ public class MinecraftCanvas implements ICanvas
 	@Override
 	public void drawText(IText text, int x, int y, TextSettings settings, Color color)
 	{
+		enableBlend();
 		if(text instanceof RichText richText)
 		{
 			drawText(richText, x, y, settings, color);
@@ -80,16 +116,16 @@ public class MinecraftCanvas implements ICanvas
 				if(settings.shadow())
 					graphics.drawWordWrap(font.font, Component.literal(text.get()),
 						x + settings.shadowDirection().x, y + settings.shadowDirection().y,
-						(int) settings.wrapWidth(), settings.shadowColor().toArgbInt());
-				graphics.drawWordWrap(font.font, Component.literal(text.get()), x, y, (int) settings.wrapWidth(), color.toArgbInt());
+						(int) settings.wrapWidth(), settings.shadowColor().withOpacity(opacity).toArgbInt());
+				graphics.drawWordWrap(font.font, Component.literal(text.get()), x, y, (int) settings.wrapWidth(), color.withOpacity(opacity).toArgbInt());
 			}
 			else
 			{
 				if(settings.shadow())
 					graphics.drawString(font.font, Component.literal(text.get()),
 						x + settings.shadowDirection().x, y + settings.shadowDirection().y,
-						settings.shadowColor().toArgbInt(), false);
-				graphics.drawString(font.font, Component.literal(text.get()), x, y, color.toArgbInt(), false);
+						settings.shadowColor().withOpacity(opacity).toArgbInt(), false);
+				graphics.drawString(font.font, Component.literal(text.get()), x, y, color.withOpacity(opacity).toArgbInt(), false);
 			}
 		}
 		else
@@ -99,13 +135,13 @@ public class MinecraftCanvas implements ICanvas
 	@Override
 	public void drawText(RichText text, int x, int y, TextSettings settings, Color color)
 	{
+		enableBlend();
 		if(settings.font() == null || text.isEmpty())
 			return;
 		if(!(settings.font() instanceof MinecraftFont font))
 			throw new IllegalArgumentException("Unsupported font type: " + settings.font().getClass().getName());
 
 		int[] cursor = { x, y };
-		int lineStartX = x;
 		for(var span : text.spans())
 		{
 			String value = span.text();
@@ -114,10 +150,10 @@ public class MinecraftCanvas implements ICanvas
 			{
 				int newline = value.indexOf('\n', start);
 				int end = newline < 0 ? value.length() : newline;
-				drawRichTextLine(value.substring(start, end), span.style(), cursor, lineStartX, settings, color, font);
+				drawRichTextLine(value.substring(start, end), span.style(), cursor, x, settings, color, font);
 				if(newline < 0)
 					break;
-				cursor[0] = lineStartX;
+				cursor[0] = x;
 				cursor[1] += font.font.lineHeight;
 				start = newline + 1;
 			}
@@ -169,18 +205,19 @@ public class MinecraftCanvas implements ICanvas
 								  int width, TextSettings settings, Color color, MinecraftFont font)
 	{
 		if(style.background() != null)
-			graphics.fill(cursor[0], cursor[1], cursor[0] + width, cursor[1] + font.font.lineHeight, style.background().toArgbInt());
+			graphics.fill(cursor[0], cursor[1], cursor[0] + width, cursor[1] + font.font.lineHeight, style.background().withOpacity(opacity).toArgbInt());
 		if(settings.shadow())
 			graphics.drawString(font.font, font.styledText(value, style, settings.shadowColor()),
 				cursor[0] + settings.shadowDirection().x, cursor[1] + settings.shadowDirection().y,
-				settings.shadowColor().toArgbInt(), false);
-		graphics.drawString(font.font, component, cursor[0], cursor[1], color.toArgbInt(), false);
+				settings.shadowColor().withOpacity(opacity).toArgbInt(), false);
+		graphics.drawString(font.font, component, cursor[0], cursor[1], color.withOpacity(opacity).toArgbInt(), false);
 		cursor[0] += width;
 	}
 
 	@Override
 	public void drawTexture(ITexture texture, Rect dest)
 	{
+		enableBlend();
 		if(texture instanceof MinecraftTexture mcTex)
 		{
 			if(mcTex.getKind() == ITexture.Kind.SIMPLE && mcTex.getResourceLocation() != null)
@@ -199,6 +236,7 @@ public class MinecraftCanvas implements ICanvas
 	@Override
 	public void drawTexture(ITexture texture, Rect src, Rect dest)
 	{
+		enableBlend();
 		if(texture instanceof MinecraftTexture mcTex)
 		{
 			if(mcTex.getKind() == ITexture.Kind.SIMPLE && mcTex.getResourceLocation() != null)

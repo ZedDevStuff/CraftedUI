@@ -178,6 +178,8 @@ public abstract class CraftedElement
 	public final Prop<String> id = registerProp("id", "", Parsers::parseString);
 	@Description("Used by some renderers to determine how to render this element")
 	public final Prop<String> style = registerProp("style", "", Parsers::parseString);
+	@Description("Opacity multiplier for this element and its descendants")
+	public final Prop<Float> opacity = registerProp("opacity", 1.0f, Parsers::parseFloat);
 	@Description("Text shown after hovering this element")
 	public final Prop<IText> tooltip = registerProp(IText.class, "tooltip", null, Parsers::parseText);
 	@Description("Preferred side for this element's tooltip. \"auto\" shows below or above as needed")
@@ -1069,6 +1071,13 @@ public abstract class CraftedElement
 	{
 		if(renderer != null && renderer.get().getElementType().isInstance(this))
 			((IRendersType<?>)renderer.get()).forceRender(canvas, this);
+	}
+	public float getEffectiveOpacity()
+	{
+		float effectiveOpacity = 1.0f;
+		for(var element = this; element != null; element = element.parent)
+			effectiveOpacity *= element.opacity.get();
+		return effectiveOpacity;
 	}
 	public void beginRenderSelf(ICanvas canvas)
 	{
