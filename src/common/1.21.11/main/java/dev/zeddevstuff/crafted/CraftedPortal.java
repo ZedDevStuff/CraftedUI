@@ -12,6 +12,8 @@ import dev.zeddevstuff.crafted.platform.TextConverter;
 import dev.zeddevstuff.crafted.rendering.CraftedRenderer;
 import dev.zeddevstuff.crafted.types.Rect;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
+import dev.zeddevstuff.crafted.ui.Toast;
+import dev.zeddevstuff.crafted.ui.ToastHandle;
 import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.elements.CraftedRoot;
 import net.minecraft.client.Minecraft;
@@ -71,6 +73,11 @@ public class CraftedPortal extends AbstractWidget
 		var element = getElementById(id);
 		return element == null ? null : element.as(type);
 	}
+
+	public ToastHandle showToast(Toast toast)
+	{
+		return rootElement.showToast(toast);
+	}
 	public CraftedElement findElement(Predicate<CraftedElement> predicate)
 	{
 		return rootElement.findDescendant(predicate);
@@ -93,9 +100,12 @@ public class CraftedPortal extends AbstractWidget
 	protected void renderWidget(@Nonnull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
 	{
 		canvas.setGraphics(guiGraphics);
-		rootElement.updateTooltip(canvas.deltaTime());
+		float deltaTime = canvas.deltaTime();
+		rootElement.updateToasts(deltaTime);
+		rootElement.updateTooltip(deltaTime);
 		rootElement.layoutTree(width, height);
 		rootElement.positionTooltip(width, height);
+		rootElement.positionToasts(width, height);
 		rootElement.layoutTree(width, height);
 		canvas.beginTransform();
 		canvas.translate(getX(), getY());

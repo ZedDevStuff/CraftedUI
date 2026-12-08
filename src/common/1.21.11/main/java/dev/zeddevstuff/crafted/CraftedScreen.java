@@ -14,6 +14,8 @@ import dev.zeddevstuff.crafted.platform.TextConverter;
 import dev.zeddevstuff.crafted.rendering.CraftedRenderer;
 import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
+import dev.zeddevstuff.crafted.ui.Toast;
+import dev.zeddevstuff.crafted.ui.ToastHandle;
 import dev.zeddevstuff.crafted.ui.elements.CraftedRoot;
 import dev.zeddevstuff.crafted.mvvm.componentmodel.INotifyPropertyChanged;
 import dev.zeddevstuff.crafted.mvvm.componentmodel.ObservableObject;
@@ -124,6 +126,11 @@ public class CraftedScreen extends Screen
 	 */
 	public void treeBuilt(CraftedRoot rootElement) {}
 
+	public ToastHandle showToast(Toast toast)
+	{
+		return rootElement.showToast(toast);
+	}
+
 	public CraftedElement getElementById(String id)
 	{
 		return rootElement == null ? null : rootElement.getElementById(id);
@@ -158,9 +165,12 @@ public class CraftedScreen extends Screen
 //      timer.start();
 		super.render(guiGraphics, i, i1, v);
 		canvas.setGraphics(guiGraphics);
-		rootElement.updateTooltip(canvas.deltaTime());
+		float deltaTime = canvas.deltaTime();
+		rootElement.updateToasts(deltaTime);
+		rootElement.updateTooltip(deltaTime);
 		rootElement.layoutTree(width, height);
 		rootElement.positionTooltip(width, height);
+		rootElement.positionToasts(width, height);
 		rootElement.layoutTree(width, height);
 		renderer.render(canvas);
 //		timer.stop();

@@ -1,4 +1,4 @@
-<Crafted title="Gallery" renderer="default" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<Crafted title="Gallery" treeRenderer="default" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="CraftedUI.xsd">
     <Box id="header" color="primary" height="32" flexDirection="row" alignItems="center">
         <Box>

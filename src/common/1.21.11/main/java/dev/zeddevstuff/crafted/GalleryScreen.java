@@ -12,7 +12,10 @@ import dev.zeddevstuff.crafted.mvvm.componentmodel.ObservableObject;
 import dev.zeddevstuff.crafted.mvvm.componentmodel.Property;
 import dev.zeddevstuff.crafted.mvvm.componentmodel.ObservableCollection;
 import dev.zeddevstuff.crafted.parsing.XmlParser;
+import dev.zeddevstuff.crafted.platform.IText;
+import dev.zeddevstuff.crafted.ui.Toast;
 import dev.zeddevstuff.crafted.ui.UIContext;
+import dev.zeddevstuff.crafted.ui.ToastAnimation;
 import dev.zeddevstuff.crafted.ui.elements.*;
 import dev.zeddevstuff.crafted.utils.HotReloadable;
 import dev.zeddevstuff.crafted.utils.SchemaGenerator;
@@ -80,6 +83,11 @@ public class GalleryScreen extends CraftedScreen
 		{
 			var schema = SchemaGenerator.generateSchema(Crafted.defaultInstance());
 			event.getTarget().ctx.crafted.clipboard.set(schema);
+			if(Minecraft.getInstance().screen instanceof CraftedScreen screen)
+				screen.showToast(Toast.text(IText.literal("XML schema copied to clipboard!"))
+					.anchor(Toast.Anchor.BOTTOM_RIGHT)
+                    .flow(Toast.FlowDirection.BOTTOM_TO_TOP)
+                    .animation(ToastAnimation.SLIDE));
 			event.getTarget().ctx.crafted.logger.info("Schema copied to clipboard!");
 		}
 		private final IClickEventHandler sayHiHandler = handle(IClickEventHandler.class, "sayHi", this::onSayHi);

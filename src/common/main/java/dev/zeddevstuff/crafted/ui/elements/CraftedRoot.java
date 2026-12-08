@@ -8,6 +8,8 @@ import dev.zeddevstuff.crafted.parsing.Parsers;
 import dev.zeddevstuff.crafted.platform.IText;
 import dev.zeddevstuff.crafted.ui.UIContext;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
+import dev.zeddevstuff.crafted.ui.Toast;
+import dev.zeddevstuff.crafted.ui.ToastHandle;
 import org.appliedenergistics.yoga.style.StyleLength;
 
 import java.util.Map;
@@ -18,6 +20,7 @@ public class CraftedRoot extends CraftedElement
 {
 	private static final float TOOLTIP_DELAY = 0.5f;
 	private final Tooltip tooltipElement;
+	private final ToastManager toastManager;
 	private CraftedElement tooltipOwner;
 	private float tooltipTime;
 
@@ -34,10 +37,26 @@ public class CraftedRoot extends CraftedElement
 	{
 		super(ctx, attributes);
 		tooltipElement = createTooltip(ctx);
+		toastManager = new ToastManager(this);
 		treeRenderer.addListener((prop, oldValue, newValue) -> {
 			ctx.currentRenderer = newValue;
 			setRendererRecursive(newValue);
 		});
+	}
+
+	public ToastHandle showToast(Toast toast)
+	{
+		return toastManager.show(toast);
+	}
+
+	public void updateToasts(float deltaTime)
+	{
+		toastManager.update(deltaTime);
+	}
+
+	public void positionToasts(float viewportWidth, float viewportHeight)
+	{
+		toastManager.position(viewportWidth, viewportHeight);
 	}
 
 	protected Tooltip createTooltip(UIContext ctx)

@@ -41,6 +41,10 @@
     - [x] Tooltip
       - [x] Positioning
       - [x] Custom content
+    - [x] Toasts
+      - [x] Positioning
+      - [x] Custom content
+      - [x] Animation
     - [ ] Modal
     - [ ] Menu
     - [ ] Context menu
