@@ -21,6 +21,12 @@
                 <Button onClick="sayHi" renderer="crafted" width="60" style="warning">Warning</Button>
                 <Button onClick="sayHi" renderer="crafted" width="60" style="success">Success</Button>
                 <Button onClick="sayHi" renderer="crafted" width="60" style="info">Info</Button>
+                <Popover placement="bottom" closeOnOutsideClick="false">
+                    <Button renderer="crafted" style="secondary">Popover</Button>
+                    <Box color="surfaceVariant" padding="8">
+                        <Text color="onSurface">Floating content</Text>
+                    </Box>
+                </Popover>
             </Tab>
             <Tab title="Inputs" gap="4" flexDirection="row" flexWrap="wrap" padding="2">
                 <Input onSubmit="printSubmit" width="200" height="20" placeholder="Search..." />

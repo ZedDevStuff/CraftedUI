@@ -5,6 +5,7 @@ import dev.zeddevstuff.crafted.annotations.DefineElement;
 import dev.zeddevstuff.crafted.annotations.Description;
 import dev.zeddevstuff.crafted.input.ImportantKeys;
 import dev.zeddevstuff.crafted.input.MouseButton;
+import dev.zeddevstuff.crafted.input.events.FocusEvent;
 import dev.zeddevstuff.crafted.input.events.KeyEvent;
 import dev.zeddevstuff.crafted.input.events.MouseEvent;
 import dev.zeddevstuff.crafted.parsing.Parsers;
@@ -26,11 +27,15 @@ import org.appliedenergistics.yoga.style.StyleSizeLength;
 import org.appliedenergistics.yoga.style.YogaStyle;
 
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 
 @DefineElement("Button")
 @Description("A simple button element")
 public class Button extends CraftedElement
 {
+	private final Set<Integer> pressedActivationKeys = new HashSet<>();
+
 	public Button(UIContext ctx, Map<String, String> attributes)
 	{
 		super(ctx, attributes);
@@ -76,14 +81,33 @@ public class Button extends CraftedElement
 	public void onKeyPress(KeyEvent event)
 	{
 		if(event.keyCode == ImportantKeys.SPACE || event.keyCode == ImportantKeys.ENTER)
+		{
+			if(pressedActivationKeys.add(event.keyCode))
+				setActive(true);
 			applyLayoutChanges();
+		}
 	}
 
 	@Override
 	public void onKeyRelease(KeyEvent event)
 	{
-		if(event.keyCode == ImportantKeys.SPACE || event.keyCode == ImportantKeys.ENTER)
+		if((event.keyCode == ImportantKeys.SPACE || event.keyCode == ImportantKeys.ENTER)
+			&& pressedActivationKeys.remove(event.keyCode) && pressedActivationKeys.isEmpty())
+		{
+			setActive(false);
 			revertLayoutChanges();
+		}
+	}
+
+	@Override
+	public void onFocusLost(FocusEvent event)
+	{
+		if(!pressedActivationKeys.isEmpty())
+		{
+			pressedActivationKeys.clear();
+			setActive(false);
+			revertLayoutChanges();
+		}
 	}
 	private boolean appliedLayoutChanges = false;
 	private void applyLayoutChanges()

@@ -104,6 +104,11 @@ public abstract class CraftedElement
 	}
 
 	public final InteractionState state = new InteractionState(INTERNAL_KEY);
+	protected final void setActive(boolean active)
+	{
+		state.set(INTERNAL_KEY, InteractionState.PRESSED, active);
+		state.set(INTERNAL_KEY, InteractionState.ARMED, active);
+	}
 
 	private LayoutResult layout = new LayoutResult();
 	public LayoutResult getLayout() { return layout; }

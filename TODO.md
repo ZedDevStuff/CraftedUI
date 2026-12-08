@@ -42,6 +42,7 @@
     - [x] Tooltip
       - [x] Positioning
       - [x] Custom content
+    - [x] Popover
     - [x] Toasts
       - [x] Positioning
       - [x] Custom content
