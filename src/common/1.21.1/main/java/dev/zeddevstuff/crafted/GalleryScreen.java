@@ -1,5 +1,9 @@
 package dev.zeddevstuff.crafted;
 
+import dev.zeddevstuff.crafted.animation.Easings;
+import dev.zeddevstuff.crafted.animation.Engine;
+import dev.zeddevstuff.crafted.animation.Interpolator;
+import dev.zeddevstuff.crafted.animation.Tween;
 import dev.zeddevstuff.crafted.input.events.ClickEvent;
 import dev.zeddevstuff.crafted.input.events.IClickEventHandler;
 import dev.zeddevstuff.crafted.input.events.ISubmitEventHandler;
@@ -14,6 +18,7 @@ import dev.zeddevstuff.crafted.utils.HotReloadable;
 import dev.zeddevstuff.crafted.utils.SchemaGenerator;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 
 import java.nio.file.Path;
 
@@ -26,13 +31,44 @@ public class GalleryScreen extends CraftedScreen
 			XmlParser::parse, Crafted.defaultInstance().getLoader(Crafted.class).getDocument("/assets/crafted_ui/ui/Gallery.xml").get()), new GalleryViewModel());
 	}
 
+	@Override
+	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+	{
+		((GalleryViewModel) viewModel).updateAnimations(canvas.deltaTime());
+		super.render(guiGraphics, mouseX, mouseY, partialTick);
+	}
+
 	private static final class GalleryViewModel extends ObservableObject
 	{
 		public final Property<Boolean> showPrimary = declare(Boolean.class, "showPrimary", true);
+		public final Property<Float> animationScale = declare(Float.class, "animationScale", 1f);
 		public final Property<ObservableCollection<KeyMappingViewModel>> keymappings = declare("keymappings", createKeymappings());
 		public final Property<ObservableCollection<KeyMappingViewModel>> testOptions = declare("testOptions", new ObservableCollection<>());
 		public final Property<Dropdown.IStringProvider> keymappingName = declare(Dropdown.IStringProvider.class, "keymappingName",
 			value -> value instanceof KeyMappingViewModel keyMapping ? keyMapping.label.get() : String.valueOf(value));
+		private final Engine animationEngine = new Engine();
+		private Tween<Float> scaleTween;
+
+		private GalleryViewModel()
+		{
+			playAnimation();
+		}
+
+		private void updateAnimations(float deltaTime)
+		{
+			animationEngine.update(deltaTime);
+		}
+
+		private void playAnimation()
+		{
+			if(scaleTween != null)
+				scaleTween.cancel();
+			animationScale.set(1f);
+			scaleTween = animationEngine.tween(1f, 1.5f, 0.6f, Interpolator.FLOAT, animationScale::set)
+				.easing(Easings::easeOutCubic)
+				.repeat(1)
+				.yoyo(true);
+		}
 
 		private final IClickEventHandler exitHandler = handle(IClickEventHandler.class, "exit", this::onExit);
 		private void onExit(ClickEvent event)
@@ -51,6 +87,7 @@ public class GalleryScreen extends CraftedScreen
 		{
 			event.getTarget().ctx.crafted.logger.info("Hi!");
 		}
+		private final IClickEventHandler playAnimationHandler = handle(IClickEventHandler.class, "playAnimation", event -> playAnimation());
 		private final ISubmitEventHandler printSubmitHandler = handle(ISubmitEventHandler.class, "printSubmit", this::onPrintSubmit);
 		private void onPrintSubmit(SubmitEvent event)
 		{

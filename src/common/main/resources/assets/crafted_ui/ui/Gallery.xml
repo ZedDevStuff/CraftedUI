@@ -50,6 +50,10 @@
                     </List>
                 </Box>
             </Tab>
+            <Tab title="Animation" gap="8" padding="8" flexDirection="row">
+                <Text fontScale="$bind:animationScale" color="primary">Tween demo</Text>
+                <Button onClick="playAnimation" renderer="crafted" style="secondary">Replay</Button>
+            </Tab>
             <Tab title="Display" gap="4" flexDirection="row" flexWrap="wrap" padding="2">
                 <Text>This is some sample text</Text>
                 <Box width="50">
