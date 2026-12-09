@@ -116,19 +116,49 @@
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
-  <xs:complexType name="Checkbox">
+  <xs:complexType name="Conditional">
     <xs:complexContent>
       <xs:extension base="CraftedElement">
-        <xs:attribute name="checked">
+        <xs:attribute name="value" />
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="Box">
+    <xs:complexContent>
+      <xs:extension base="CraftedElement">
+        <xs:attribute name="color">
           <xs:annotation>
-            <xs:documentation>Whether the checkbox is checked or not. Can be null for an indeterminate state</xs:documentation>
+            <xs:documentation>Background color of the box</xs:documentation>
           </xs:annotation>
         </xs:attribute>
-        <xs:attribute name="indeterminate">
-          <xs:annotation>
-            <xs:documentation>Whether the checkbox supports an indeterminate state. Checked will allow null if this is true</xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="Tabs">
+    <xs:complexContent>
+      <xs:extension base="CraftedElement">
+        <xs:attribute name="currentTabIndex" />
+        <xs:attribute name="tabBarPosition" />
+        <xs:attribute name="tabBarHeight" />
+        <xs:attribute name="minTabWidth" />
+        <xs:attribute name="maxTabWidth" />
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="TooltipContent">
+    <xs:complexContent>
+      <xs:extension base="Box" />
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="ScrollView">
+    <xs:complexContent>
+      <xs:extension base="Box">
+        <xs:attribute name="scrollX" />
+        <xs:attribute name="scrollY" />
+        <xs:attribute name="horizontalScrollbar" />
+        <xs:attribute name="verticalScrollbar" />
+        <xs:attribute name="autoHideScrollbars" />
+        <xs:attribute name="scrollbarSize" />
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
@@ -153,76 +183,16 @@
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
-  <xs:complexType name="Box">
+  <xs:complexType name="TextArea">
     <xs:complexContent>
-      <xs:extension base="CraftedElement">
-        <xs:attribute name="color">
-          <xs:annotation>
-            <xs:documentation>Background color of the box</xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
-  <xs:complexType name="Popover">
-    <xs:complexContent>
-      <xs:extension base="Box">
-        <xs:attribute name="placement">
-          <xs:annotation>
-            <xs:documentation>Preferred side for the popover. Auto flips above when there is not enough room below</xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-        <xs:attribute name="expanded">
-          <xs:annotation>
-            <xs:documentation>Whether the popover is currently expanded</xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-        <xs:attribute name="openOnClick">
-          <xs:annotation>
-            <xs:documentation>Whether clicking the trigger toggles the popover. Disable to control it through expanded or the open and close methods</xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-        <xs:attribute name="closeOnFocusLoss">
-          <xs:annotation>
-            <xs:documentation>Whether moving focus outside the trigger and popover closes it</xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-        <xs:attribute name="closeOnOutsideClick">
-          <xs:annotation>
-            <xs:documentation>Whether clicking outside the popover closes it</xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-        <xs:attribute name="closeOnEscape">
-          <xs:annotation>
-            <xs:documentation>Whether Escape closes the popover</xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
-  <xs:complexType name="ScrollView">
-    <xs:complexContent>
-      <xs:extension base="Box">
+      <xs:extension base="Input">
+        <xs:attribute name="textWrap" />
         <xs:attribute name="scrollX" />
         <xs:attribute name="scrollY" />
         <xs:attribute name="horizontalScrollbar" />
         <xs:attribute name="verticalScrollbar" />
         <xs:attribute name="autoHideScrollbars" />
         <xs:attribute name="scrollbarSize" />
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
-  <xs:complexType name="Conditional">
-    <xs:complexContent>
-      <xs:extension base="CraftedElement">
-        <xs:attribute name="expanded" />
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
-  <xs:complexType name="Image">
-    <xs:complexContent>
-      <xs:extension base="CraftedElement">
-        <xs:attribute name="src" />
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
@@ -252,22 +222,32 @@
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
-  <xs:complexType name="TextArea">
+  <xs:complexType name="Template">
     <xs:complexContent>
-      <xs:extension base="Input">
-        <xs:attribute name="textWrap" />
-        <xs:attribute name="scrollX" />
-        <xs:attribute name="scrollY" />
-        <xs:attribute name="horizontalScrollbar" />
-        <xs:attribute name="verticalScrollbar" />
-        <xs:attribute name="autoHideScrollbars" />
-        <xs:attribute name="scrollbarSize" />
+      <xs:extension base="CraftedElement" />
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="Checkbox">
+    <xs:complexContent>
+      <xs:extension base="CraftedElement">
+        <xs:attribute name="checked">
+          <xs:annotation>
+            <xs:documentation>Whether the checkbox is checked or not. Can be null for an indeterminate state</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="indeterminate">
+          <xs:annotation>
+            <xs:documentation>Whether the checkbox supports an indeterminate state. Checked will allow null if this is true</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
-  <xs:complexType name="TooltipContent">
+  <xs:complexType name="Tab">
     <xs:complexContent>
-      <xs:extension base="Box" />
+      <xs:extension base="ScrollView">
+        <xs:attribute name="title" />
+      </xs:extension>
     </xs:complexContent>
   </xs:complexType>
   <xs:complexType name="Button">
@@ -275,15 +255,78 @@
       <xs:extension base="CraftedElement" />
     </xs:complexContent>
   </xs:complexType>
-  <xs:complexType name="Template">
-    <xs:complexContent>
-      <xs:extension base="CraftedElement" />
-    </xs:complexContent>
-  </xs:complexType>
-  <xs:complexType name="Tab">
+  <xs:complexType name="List">
     <xs:complexContent>
       <xs:extension base="ScrollView">
-        <xs:attribute name="title" />
+        <xs:attribute name="items" />
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="Popover">
+    <xs:complexContent>
+      <xs:extension base="Box">
+        <xs:attribute name="placement">
+          <xs:annotation>
+            <xs:documentation>Preferred location around the trigger. Auto flips above when there is not enough room below</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="matchAnchorWidth">
+          <xs:annotation>
+            <xs:documentation>Match the popover panel width to its trigger element. This takes precedence over matchParentWidth</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="matchAnchorHeight">
+          <xs:annotation>
+            <xs:documentation>Match the popover panel height to its trigger element. This takes precedence over matchParentHeight</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="matchParentWidth">
+          <xs:annotation>
+            <xs:documentation>Match the popover panel width to its parent&apos;s inner width, so percentage-sized content uses that width</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="matchParentHeight">
+          <xs:annotation>
+            <xs:documentation>Match the popover panel height to its parent&apos;s inner height, so percentage-sized content uses that height</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="offset">
+          <xs:annotation>
+            <xs:documentation>Gap in pixels between the trigger and popover. Defaults to zero</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="open">
+          <xs:annotation>
+            <xs:documentation>Whether the popover is currently open</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="openOnClick">
+          <xs:annotation>
+            <xs:documentation>Whether clicking the trigger toggles the popover. Disable to control it through expanded or the open and close methods</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="closeOnFocusLoss">
+          <xs:annotation>
+            <xs:documentation>Whether moving focus outside the trigger and popover closes it</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="closeOnOutsideClick">
+          <xs:annotation>
+            <xs:documentation>Whether clicking outside the popover closes it</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="closeOnEscape">
+          <xs:annotation>
+            <xs:documentation>Whether Escape closes the popover</xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="Image">
+    <xs:complexContent>
+      <xs:extension base="CraftedElement">
+        <xs:attribute name="src" />
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
@@ -294,32 +337,9 @@
       </xs:extension>
     </xs:complexContent>
   </xs:complexType>
-  <xs:complexType name="List">
-    <xs:complexContent>
-      <xs:extension base="ScrollView">
-        <xs:attribute name="items" />
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
-  <xs:complexType name="Tabs">
-    <xs:complexContent>
-      <xs:extension base="CraftedElement">
-        <xs:attribute name="currentTabIndex" />
-        <xs:attribute name="tabBarPosition" />
-        <xs:attribute name="tabBarHeight" />
-        <xs:attribute name="minTabWidth" />
-        <xs:attribute name="maxTabWidth" />
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
-  <xs:element name="Checkbox" type="Checkbox">
+  <xs:element name="Conditional" type="Conditional">
     <xs:annotation>
-      <xs:documentation>Checkbox element, can be checked or unchecked</xs:documentation>
-    </xs:annotation>
-  </xs:element>
-  <xs:element name="Input" type="Input">
-    <xs:annotation>
-      <xs:documentation>A text input field that allows users to enter and edit text.</xs:documentation>
+      <xs:documentation>Displays its single child element only while the &apos;expanded&apos; property is true.</xs:documentation>
     </xs:annotation>
   </xs:element>
   <xs:element name="Box" type="Box">
@@ -327,36 +347,9 @@
       <xs:documentation>A basic box element, used for backgrounds and other simple UI elements</xs:documentation>
     </xs:annotation>
   </xs:element>
-  <xs:element name="Crafted" type="CraftedRoot">
+  <xs:element name="Tabs" type="Tabs">
     <xs:annotation>
-      <xs:documentation>Root element of a Crafted document. All other elements must be children of this element</xs:documentation>
-    </xs:annotation>
-  </xs:element>
-  <xs:element name="Popover" type="Popover">
-    <xs:annotation>
-      <xs:documentation>Displays floating content anchored to a trigger element</xs:documentation>
-    </xs:annotation>
-  </xs:element>
-  <xs:element name="ScrollView" type="ScrollView" />
-  <xs:element name="Conditional" type="Conditional">
-    <xs:annotation>
-      <xs:documentation>Displays its single child element only while the &apos;expanded&apos; property is true.</xs:documentation>
-    </xs:annotation>
-  </xs:element>
-  <xs:element name="Image" type="Image">
-    <xs:annotation>
-      <xs:documentation>Displays a texture or sprite on the screen</xs:documentation>
-    </xs:annotation>
-  </xs:element>
-  <xs:element name="Text" type="Text">
-    <xs:annotation>
-      <xs:documentation>Displays text on the screen</xs:documentation>
-    </xs:annotation>
-  </xs:element>
-  <xs:element name="Dropdown" type="Dropdown" />
-  <xs:element name="TextArea" type="TextArea">
-    <xs:annotation>
-      <xs:documentation>A multiline text input field that allows users to enter and edit text.</xs:documentation>
+      <xs:documentation>A tabbed container element</xs:documentation>
     </xs:annotation>
   </xs:element>
   <xs:element name="TooltipContent" type="TooltipContent">
@@ -364,14 +357,36 @@
       <xs:documentation>Custom content template for the parent element&apos;s tooltip</xs:documentation>
     </xs:annotation>
   </xs:element>
-  <xs:element name="Button" type="Button">
+  <xs:element name="ScrollView" type="ScrollView" />
+  <xs:element name="TextArea" type="TextArea">
     <xs:annotation>
-      <xs:documentation>A simple button element</xs:documentation>
+      <xs:documentation>A multiline text input field that allows users to enter and edit text.</xs:documentation>
     </xs:annotation>
   </xs:element>
+  <xs:element name="Text" type="Text">
+    <xs:annotation>
+      <xs:documentation>Displays text on the screen</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="Input" type="Input">
+    <xs:annotation>
+      <xs:documentation>A text input field that allows users to enter and edit text.</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="Dropdown" type="Dropdown" />
   <xs:element name="Template" type="Template">
     <xs:annotation>
       <xs:documentation>Registers its single child as a reusable template and is omitted from the rendered tree.</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="Crafted" type="CraftedRoot">
+    <xs:annotation>
+      <xs:documentation>Root element of a Crafted document. All other elements must be children of this element</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="Checkbox" type="Checkbox">
+    <xs:annotation>
+      <xs:documentation>Checkbox element, can be checked or unchecked</xs:documentation>
     </xs:annotation>
   </xs:element>
   <xs:element name="Tab" type="Tab">
@@ -379,9 +394,9 @@
       <xs:documentation>A tab in a Tabs element</xs:documentation>
     </xs:annotation>
   </xs:element>
-  <xs:element name="Either" type="Either">
+  <xs:element name="Button" type="Button">
     <xs:annotation>
-      <xs:documentation>Displays one of the two child elements based on the &apos;value&apos; property.</xs:documentation>
+      <xs:documentation>A simple button element</xs:documentation>
     </xs:annotation>
   </xs:element>
   <xs:element name="List" type="List">
@@ -389,9 +404,19 @@
       <xs:documentation>Displays a list of items using a template for each item.</xs:documentation>
     </xs:annotation>
   </xs:element>
-  <xs:element name="Tabs" type="Tabs">
+  <xs:element name="Popover" type="Popover">
     <xs:annotation>
-      <xs:documentation>A tabbed container element</xs:documentation>
+      <xs:documentation>Displays floating content anchored to a trigger element</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="Image" type="Image">
+    <xs:annotation>
+      <xs:documentation>Displays a texture or sprite on the screen</xs:documentation>
+    </xs:annotation>
+  </xs:element>
+  <xs:element name="Either" type="Either">
+    <xs:annotation>
+      <xs:documentation>Displays one of the two child elements based on the &apos;value&apos; property.</xs:documentation>
     </xs:annotation>
   </xs:element>
 </xs:schema>

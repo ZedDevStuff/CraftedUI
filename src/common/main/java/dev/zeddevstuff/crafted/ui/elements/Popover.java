@@ -13,7 +13,7 @@ import dev.zeddevstuff.crafted.parsing.ParsedNode;
 import dev.zeddevstuff.crafted.parsing.Parsers;
 import dev.zeddevstuff.crafted.parsing.UIDocumentBuilder;
 import dev.zeddevstuff.crafted.types.Color;
-import dev.zeddevstuff.crafted.types.TooltipPosition;
+import dev.zeddevstuff.crafted.types.PopoverPlacement;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
 import dev.zeddevstuff.crafted.ui.ITemplateConsumer;
 import dev.zeddevstuff.crafted.ui.UIContext;
@@ -27,12 +27,20 @@ import java.util.Map;
 @Description("Displays floating content anchored to a trigger element")
 public class Popover extends Box implements ITemplateConsumer
 {
-	private static final int OFFSET = 4;
-
-	@Description("Preferred side for the popover. Auto flips above when there is not enough room below")
-	public final Prop<TooltipPosition> placement = registerProp(TooltipPosition.class, "placement", TooltipPosition.AUTO, Parsers::parseTooltipPosition);
-	@Description("Whether the popover is currently expanded")
-	public final Prop<Boolean> expanded = registerProp("expanded", false, Parsers::parseBoolean);
+	@Description("Preferred location around the trigger. Auto flips above when there is not enough room below")
+	public final Prop<PopoverPlacement> placement = registerProp(PopoverPlacement.class, "placement", PopoverPlacement.AUTO, Parsers::parsePopoverPlacement);
+	@Description("Match the popover panel width to its trigger element. This takes precedence over matchParentWidth")
+	public final Prop<Boolean> matchAnchorWidth = registerProp("matchAnchorWidth", false, Parsers::parseBoolean);
+	@Description("Match the popover panel height to its trigger element. This takes precedence over matchParentHeight")
+	public final Prop<Boolean> matchAnchorHeight = registerProp("matchAnchorHeight", false, Parsers::parseBoolean);
+	@Description("Match the popover panel width to its parent's inner width, so percentage-sized content uses that width")
+	public final Prop<Boolean> matchParentWidth = registerProp("matchParentWidth", false, Parsers::parseBoolean);
+	@Description("Match the popover panel height to its parent's inner height, so percentage-sized content uses that height")
+	public final Prop<Boolean> matchParentHeight = registerProp("matchParentHeight", false, Parsers::parseBoolean);
+	@Description("Gap in pixels between the trigger and popover. Defaults to zero")
+	public final Prop<Integer> offset = registerProp("offset", 0, Parsers::parseInt);
+	@Description("Whether the popover is currently open")
+	public final Prop<Boolean> open = registerProp("open", false, Parsers::parseBoolean);
 	@Description("Whether clicking the trigger toggles the popover. Disable to control it through expanded or the open and close methods")
 	public final Prop<Boolean> openOnClick = registerProp("openOnClick", true, Parsers::parseBoolean);
 	@Description("Whether moving focus outside the trigger and popover closes it")
@@ -55,8 +63,14 @@ public class Popover extends Box implements ITemplateConsumer
 	public Popover(UIContext ctx, Map<String, String> attributes)
 	{
 		super(ctx, attributes);
-		expanded.addListener((prop, oldValue, newValue) -> syncExpanded());
+		open.addListener((prop, oldValue, newValue) -> syncExpanded());
 		closeOnOutsideClick.addListener((prop, oldValue, newValue) -> syncDismissLayer());
+		matchParentWidth.addListener((prop, oldValue, newValue) -> invalidatePosition());
+		matchParentHeight.addListener((prop, oldValue, newValue) -> invalidatePosition());
+		matchAnchorWidth.addListener((prop, oldValue, newValue) -> invalidatePosition());
+		matchAnchorHeight.addListener((prop, oldValue, newValue) -> invalidatePosition());
+		placement.addListener((prop, oldValue, newValue) -> invalidatePosition());
+		offset.addListener((prop, oldValue, newValue) -> invalidatePosition());
 	}
 
 	@Override
@@ -95,24 +109,24 @@ public class Popover extends Box implements ITemplateConsumer
 
 	public boolean isOpen()
 	{
-		return expanded.get();
+		return open.get();
 	}
 
 	public void open()
 	{
-		expanded.set(true);
+		open.set(true);
 		syncExpanded();
 	}
 
 	public void close()
 	{
-		expanded.set(false);
+		open.set(false);
 		syncExpanded();
 	}
 
 	private void syncExpanded()
 	{
-		if(expanded.get())
+		if(open.get())
 			attachOverlay();
 		else
 			detachOverlay();
@@ -162,7 +176,7 @@ public class Popover extends Box implements ITemplateConsumer
 
 	private void togglePopover()
 	{
-		if(expanded.get())
+		if(open.get())
 			close();
 		else
 			open();
@@ -179,7 +193,7 @@ public class Popover extends Box implements ITemplateConsumer
 	@Override
 	protected boolean updateLayoutAfterLayout()
 	{
-		if(!expanded.get())
+		if(!open.get())
 			return false;
 		boolean wasAttached = overlayAttached;
 		attachOverlay();
@@ -206,6 +220,26 @@ public class Popover extends Box implements ITemplateConsumer
 	{
 		var rootLayout = root.getLayout();
 		boolean changed = false;
+		var sizingParent = getParent();
+		int parentWidth = sizingParent == null ? rootLayout.innerWidth : sizingParent.getLayout().innerWidth;
+		int parentHeight = sizingParent == null ? rootLayout.innerHeight : sizingParent.getLayout().innerHeight;
+		var anchorLayout = trigger.getLayout();
+		var targetWidth = matchAnchorWidth.get()
+			? StyleSizeLength.points(anchorLayout.width)
+			: matchParentWidth.get() ? StyleSizeLength.points(parentWidth) : StyleSizeLength.ofAuto();
+		var targetHeight = matchAnchorHeight.get()
+			? StyleSizeLength.points(anchorLayout.height)
+			: matchParentHeight.get() ? StyleSizeLength.points(parentHeight) : StyleSizeLength.ofAuto();
+		if(!panel.width.get().equals(targetWidth))
+		{
+			panel.width.set(targetWidth);
+			changed = true;
+		}
+		if(!panel.height.get().equals(targetHeight))
+		{
+			panel.height.set(targetHeight);
+			changed = true;
+		}
 		if(backdropWidth != rootLayout.width)
 		{
 			dismissLayer.width.set(StyleSizeLength.points(rootLayout.width));
@@ -219,35 +253,51 @@ public class Popover extends Box implements ITemplateConsumer
 			changed = true;
 		}
 
-		var anchorLayout = trigger.getLayout();
 		var panelLayout = panel.getLayout();
+		int placementOffset = offset.get();
 		int anchorX = anchorLayout.x - trigger.getAncestorRenderOffsetX() - rootLayout.x;
 		int anchorY = anchorLayout.y - trigger.getAncestorRenderOffsetY() - rootLayout.y;
 		int x;
 		int y;
 		switch(placement.get())
 		{
+			case TOP_LEFT -> {
+				x = anchorX;
+				y = anchorY - panelLayout.height - placementOffset;
+			}
 			case TOP -> {
 				x = anchorX + (anchorLayout.width - panelLayout.width) / 2;
-				y = anchorY - panelLayout.height - OFFSET;
+				y = anchorY - panelLayout.height - placementOffset;
+			}
+			case TOP_RIGHT -> {
+				x = anchorX + anchorLayout.width - panelLayout.width;
+				y = anchorY - panelLayout.height - placementOffset;
 			}
 			case RIGHT -> {
-				x = anchorX + anchorLayout.width + OFFSET;
+				x = anchorX + anchorLayout.width + placementOffset;
 				y = anchorY + (anchorLayout.height - panelLayout.height) / 2;
 			}
 			case LEFT -> {
-				x = anchorX - panelLayout.width - OFFSET;
+				x = anchorX - panelLayout.width - placementOffset;
 				y = anchorY + (anchorLayout.height - panelLayout.height) / 2;
+			}
+			case BOTTOM_LEFT -> {
+				x = anchorX;
+				y = anchorY + anchorLayout.height + placementOffset;
 			}
 			case BOTTOM -> {
 				x = anchorX + (anchorLayout.width - panelLayout.width) / 2;
-				y = anchorY + anchorLayout.height + OFFSET;
+				y = anchorY + anchorLayout.height + placementOffset;
+			}
+			case BOTTOM_RIGHT -> {
+				x = anchorX + anchorLayout.width - panelLayout.width;
+				y = anchorY + anchorLayout.height + placementOffset;
 			}
 			case AUTO -> {
 				x = anchorX;
-				y = anchorY + anchorLayout.height + OFFSET;
+				y = anchorY + anchorLayout.height + placementOffset;
 				if(y + panelLayout.height > rootLayout.height)
-					y = anchorY - panelLayout.height - OFFSET;
+					y = anchorY - panelLayout.height - placementOffset;
 			}
 			default -> throw new IllegalStateException("Unhandled popover placement: " + placement.get());
 		}
@@ -269,13 +319,19 @@ public class Popover extends Box implements ITemplateConsumer
 		return changed;
 	}
 
+	private void invalidatePosition()
+	{
+		positionedX = Integer.MIN_VALUE;
+		positionedY = Integer.MIN_VALUE;
+	}
+
 	@Override
 	public boolean receivesInputEvents() { return true; }
 
 	@Override
 	public void onKeyPress(KeyEvent event)
 	{
-		if(expanded.get() && closeOnEscape.get() && event.keyCode == ImportantKeys.ESCAPE)
+		if(open.get() && closeOnEscape.get() && event.keyCode == ImportantKeys.ESCAPE)
 		{
 			close();
 			if(trigger.isFocusable())
@@ -326,7 +382,7 @@ public class Popover extends Box implements ITemplateConsumer
 		@Override
 		public void onKeyPress(KeyEvent event)
 		{
-			if(expanded.get() && closeOnEscape.get() && event.keyCode == ImportantKeys.ESCAPE)
+			if(open.get() && closeOnEscape.get() && event.keyCode == ImportantKeys.ESCAPE)
 			{
 				close();
 				if(trigger.isFocusable())

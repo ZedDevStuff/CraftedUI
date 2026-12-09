@@ -19,7 +19,7 @@ import java.util.Map;
 @Description("Displays its single child element only while the 'expanded' property is true.")
 public class Conditional extends CraftedElement implements ITemplateConsumer
 {
-	public final Prop<Boolean> expanded = registerProp("expanded", false, Parsers::parseBoolean);
+	public final Prop<Boolean> value = registerProp("value", false, Parsers::parseBoolean);
 
 	private ParsedNode[] templateNodes;
 	private CraftedElement child;
@@ -28,7 +28,7 @@ public class Conditional extends CraftedElement implements ITemplateConsumer
 	public Conditional(UIContext ctx, Map<String, String> attributes)
 	{
 		super(ctx, attributes);
-		expanded.addListener((prop, oldValue, newValue) -> updateChild());
+		value.addListener((prop, oldValue, newValue) -> updateChild());
 	}
 
 	@Override
@@ -55,7 +55,7 @@ public class Conditional extends CraftedElement implements ITemplateConsumer
 		if(templateNodes == null)
 			return;
 
-		if(Boolean.TRUE.equals(expanded.get()))
+		if(Boolean.TRUE.equals(value.get()))
 		{
 			if(child == null)
 				child = UIDocumentBuilder.buildTreeWithDefaultContext(ctx, templateNodes[0], getBindingContext(), getDefaultBindingContext());

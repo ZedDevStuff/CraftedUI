@@ -434,6 +434,19 @@ public class Parsers
 			return defaultValue;
 		}
 	}
+	public static PopoverPlacement parsePopoverPlacement(String value, PopoverPlacement defaultValue)
+	{
+		if(value == null)
+			return defaultValue;
+		try
+		{
+			return PopoverPlacement.valueOf(value.trim().replace('-', '_').replace(' ', '_').toUpperCase(Locale.ROOT));
+		}
+		catch(IllegalArgumentException e)
+		{
+			return defaultValue;
+		}
+	}
 	public static YogaWrap parseYogaWrap(String value, YogaWrap defaultValue)
 	{
 		if (value == null)
