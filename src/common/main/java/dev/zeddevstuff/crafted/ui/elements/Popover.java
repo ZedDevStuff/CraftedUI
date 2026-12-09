@@ -12,11 +12,18 @@ import dev.zeddevstuff.crafted.input.events.MouseEvent;
 import dev.zeddevstuff.crafted.parsing.ParsedNode;
 import dev.zeddevstuff.crafted.parsing.Parsers;
 import dev.zeddevstuff.crafted.parsing.UIDocumentBuilder;
+import dev.zeddevstuff.crafted.input.events.IClickEventHandler;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.IEventHandlerSource;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.INotifyPropertyChanged;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.ObservableObject;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.Property;
+import dev.zeddevstuff.crafted.mvvm.componentmodel.PropertyChangedEventArgs;
 import dev.zeddevstuff.crafted.types.Color;
 import dev.zeddevstuff.crafted.types.PopoverPlacement;
 import dev.zeddevstuff.crafted.ui.CraftedElement;
 import dev.zeddevstuff.crafted.ui.ITemplateConsumer;
 import dev.zeddevstuff.crafted.ui.UIContext;
+import dev.zeddevstuff.crafted.utils.Event;
 import org.appliedenergistics.yoga.YogaPositionType;
 import org.appliedenergistics.yoga.style.StyleLength;
 import org.appliedenergistics.yoga.style.StyleSizeLength;
@@ -51,6 +58,7 @@ public class Popover extends Box implements ITemplateConsumer
 	public final Prop<Boolean> closeOnEscape = registerProp("closeOnEscape", true, Parsers::parseBoolean);
 
 	private ParsedNode[] templateNodes;
+	private PopoverBindingContext popoverBindingContext;
 	private CraftedElement trigger;
 	private PopoverPanel panel;
 	private DismissLayer dismissLayer;
@@ -79,9 +87,13 @@ public class Popover extends Box implements ITemplateConsumer
 		if(templateNodes.length != 2)
 			throw new IllegalArgumentException("Popover requires a trigger and a content template.");
 		this.templateNodes = templateNodes.clone();
-		trigger = UIDocumentBuilder.buildTreeWithDefaultContext(ctx, templateNodes[0], getBindingContext(), getDefaultBindingContext());
+		var parentBindingContext = getBindingContext();
+		if(parentBindingContext == null)
+			parentBindingContext = getDefaultBindingContext();
+		popoverBindingContext = new PopoverBindingContext(parentBindingContext);
+		trigger = UIDocumentBuilder.buildTreeWithDefaultContext(ctx, templateNodes[0], popoverBindingContext, getDefaultBindingContext());
 		panel = new PopoverPanel(ctx);
-		panel.addChild(UIDocumentBuilder.buildTreeWithDefaultContext(ctx, templateNodes[1], getBindingContext(), getDefaultBindingContext()));
+		panel.addChild(UIDocumentBuilder.buildTreeWithDefaultContext(ctx, templateNodes[1], popoverBindingContext, getDefaultBindingContext()));
 		dismissLayer = new DismissLayer(ctx);
 		addTriggerClickHandlers(trigger);
 		addFocusLostHandlers(trigger);
@@ -110,6 +122,18 @@ public class Popover extends Box implements ITemplateConsumer
 	public boolean isOpen()
 	{
 		return open.get();
+	}
+
+	public static Popover findFor(CraftedElement element)
+	{
+		for(var current = element; current != null; current = current.getParent())
+		{
+			if(current instanceof Popover popover)
+				return popover;
+			if(current instanceof Popover.PopoverPanel panel)
+				return panel.getPopover();
+		}
+		return null;
 	}
 
 	public void open()
@@ -325,6 +349,39 @@ public class Popover extends Box implements ITemplateConsumer
 		positionedY = Integer.MIN_VALUE;
 	}
 
+	private final class PopoverBindingContext implements INotifyPropertyChanged, IEventHandlerSource
+	{
+		private final INotifyPropertyChanged parentContext;
+		private final IClickEventHandler closePopoverHandler = event -> close();
+
+		private PopoverBindingContext(INotifyPropertyChanged parentContext)
+		{
+			this.parentContext = parentContext == null ? new ObservableObject() : parentContext;
+		}
+
+		@Override
+		public Event<PropertyChangedEventArgs> propertyChanged()
+		{
+			return parentContext.propertyChanged();
+		}
+
+		@Override
+		public Property<?> getProperty(String propertyName)
+		{
+			return parentContext.getProperty(propertyName);
+		}
+
+		@Override
+		public <T> T getHandler(Class<T> type, String name)
+		{
+			if("closePopover".equals(name) && type.isInstance(closePopoverHandler))
+				return type.cast(closePopoverHandler);
+			if(parentContext instanceof IEventHandlerSource source)
+				return source.getHandler(type, name);
+			return null;
+		}
+	}
+
 	@Override
 	public boolean receivesInputEvents() { return true; }
 
@@ -369,6 +426,11 @@ public class Popover extends Box implements ITemplateConsumer
 
 	private final class PopoverPanel extends Box
 	{
+		private Popover getPopover()
+		{
+			return Popover.this;
+		}
+
 		private PopoverPanel(UIContext ctx)
 		{
 			super(ctx, Map.of());
