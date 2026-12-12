@@ -511,6 +511,29 @@ public abstract class CraftedElement
 			child.unbind();
 	}
 
+	protected final boolean isInTree()
+	{
+		return getRoot() instanceof CraftedRoot;
+	}
+
+	protected void onAttached() {}
+
+	protected void onDetached() {}
+
+	public final void notifyAttached()
+	{
+		onAttached();
+		for(var child : new ArrayList<>(children))
+			child.notifyAttached();
+	}
+
+	public final void notifyDetached()
+	{
+		onDetached();
+		for(var child : new ArrayList<>(children))
+			child.notifyDetached();
+	}
+
 	@SuppressWarnings({"rawtypes", "unchecked"})
 	private static final class Binding
 	{
@@ -838,6 +861,8 @@ public abstract class CraftedElement
 		child.parent = this;
 		child.refreshContextBindings();
 		node.addChildAt(child.node, node.getChildCount());
+		if(isInTree())
+			child.notifyAttached();
 		markTreeChanged();
 	}
 	public void addChildren(Collection<CraftedElement> children)
@@ -872,6 +897,8 @@ public abstract class CraftedElement
 		child.parent = this;
 		child.refreshContextBindings();
 		node.addChildAt(child.node, index);
+		if(isInTree())
+			child.notifyAttached();
 		markTreeChanged();
 	}
 	public void removeChild(CraftedElement child)
@@ -887,6 +914,8 @@ public abstract class CraftedElement
 		ctx.inputHandler.detachElement(child);
 		if(dispose)
 			child.unbind();
+		if(isInTree())
+			child.notifyDetached();
 		children.remove(child);
 		child.parent = null;
 		node.removeChildAndInvalidate(child.node);

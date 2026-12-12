@@ -28,8 +28,13 @@ public class List extends ScrollView implements ITemplateConsumer
 		super(ctx, attributes);
 		items.addListener((prop, oldValue, newValue) -> {
 			stopObserving(oldValue);
-			startObserving(newValue);
-			refresh();
+			// Only observe while this element is part of a live tree. Detached elements
+			// must not hold a subscription, otherwise they keep refreshing while detached.
+			if(isInTree())
+			{
+				startObserving(newValue);
+				refresh();
+			}
 		});
 	}
 
@@ -45,8 +50,14 @@ public class List extends ScrollView implements ITemplateConsumer
 		if(templateNodes.length != 1)
 			throw new IllegalArgumentException("List requires exactly one child template.");
 		templateNode = templateNodes[0];
-		startObserving(items.get());
-		refresh();
+		// Only start observing once this element is actually part of a live tree.
+		// Elements that are built but never attached (e.g. inactive tabs) must not
+		// hold a subscription, otherwise they keep refreshing while detached.
+		if(isInTree())
+		{
+			startObserving(items.get());
+			refresh();
+		}
 	}
 
 	private void startObserving(ObservableCollection<?> list)
@@ -70,9 +81,25 @@ public class List extends ScrollView implements ITemplateConsumer
 		refresh();
 	}
 
+	@Override
+	protected void onAttached()
+	{
+		startObserving(items.get());
+		refresh();
+	}
+
+	@Override
+	protected void onDetached()
+	{
+		stopObserving(observedItems);
+	}
+
 	private void refresh()
 	{
 		if(templateNode == null)
+			return;
+		var defaultContext = getDefaultBindingContext();
+		if(defaultContext == null)
 			return;
 		removeChildren(getChildren().toArray(new CraftedElement[0]));
 		var list = items.get();
@@ -81,7 +108,7 @@ public class List extends ScrollView implements ITemplateConsumer
 		for(var item : list)
 		{
 			var itemContext = hasContextOverrideInHierarchy() ? getBindingContext() : item;
-			addChild(UIDocumentBuilder.buildTreeWithDefaultContext(ctx, templateNode, itemContext, getDefaultBindingContext()));
+			addChild(UIDocumentBuilder.buildTreeWithDefaultContext(ctx, templateNode, itemContext, defaultContext));
 		}
 	}
 

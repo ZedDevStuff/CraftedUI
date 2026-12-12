@@ -14,6 +14,8 @@ public class UIDocumentBuilder
 	}
 	public static CraftedElement buildTree(UIContext ctx, ParsedNode rootNode, INotifyPropertyChanged dataContext)
 	{
+		if(dataContext == null)
+			return buildTree(ctx, rootNode);
 		ctx.pushObjectContext(dataContext);
 		try
 		{
@@ -26,11 +28,14 @@ public class UIDocumentBuilder
 	}
 	public static CraftedElement buildTreeWithDefaultContext(UIContext ctx, ParsedNode rootNode, INotifyPropertyChanged defaultContext)
 	{
+		if(defaultContext == null)
+			return buildTree(ctx, rootNode);
 		ctx.pushDefaultObjectContext(defaultContext);
 		try
 		{
 			var root = buildElementRecursive(ctx, rootNode);
-			root.setDefaultBindingContext(defaultContext);
+			if(root != null)
+				root.setDefaultBindingContext(defaultContext);
 			return root;
 		}
 		finally
@@ -40,12 +45,15 @@ public class UIDocumentBuilder
 	}
 	public static CraftedElement buildTreeWithDefaultContext(UIContext ctx, ParsedNode rootNode, INotifyPropertyChanged dataContext, INotifyPropertyChanged defaultContext)
 	{
+		if(defaultContext == null)
+			return buildTree(ctx, rootNode, dataContext);
 		ctx.pushDefaultObjectContext(defaultContext);
 		ctx.pushObjectContext(dataContext);
 		try
 		{
 			var root = buildElementRecursive(ctx, rootNode);
-			root.setDefaultBindingContext(defaultContext);
+			if(root != null)
+				root.setDefaultBindingContext(defaultContext);
 			return root;
 		}
 		finally

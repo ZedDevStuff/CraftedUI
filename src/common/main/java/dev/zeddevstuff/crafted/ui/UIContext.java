@@ -24,7 +24,7 @@ public class UIContext
 	private final HashMap<String, Function<INotifyPropertyChanged, CraftedElement>> templates = new HashMap<>();
 	private final Deque<INotifyPropertyChanged> objectContexts = new ArrayDeque<>();
 	private final Deque<INotifyPropertyChanged> defaultObjectContexts = new ArrayDeque<>();
-	public ColorTheme theme = ColorTheme.BLUE;
+	public ColorTheme theme = ColorTheme.GREEN;
 	/**
 	 * The renderer to use for future elements created in this context.
 	 */
@@ -102,6 +102,8 @@ public class UIContext
 
 	public void pushObjectContext(INotifyPropertyChanged context)
 	{
+		if(context == null)
+			throw new IllegalArgumentException("Cannot push a null object context.");
 		objectContexts.push(context);
 	}
 
@@ -119,6 +121,8 @@ public class UIContext
 
 	public void pushDefaultObjectContext(INotifyPropertyChanged context)
 	{
+		if(context == null)
+			throw new IllegalArgumentException("Cannot push a null default object context.");
 		defaultObjectContexts.push(context);
 	}
 
